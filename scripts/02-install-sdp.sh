@@ -152,8 +152,64 @@ echo "Disk after mirroring:"
 df -h "$HOME" "$SDP_ROOT" | sed 1d
 echo
 echo "Step 2 of 2: installing SDP 8.0 to $SDP_DEST..."
-mkdir -p "$SDP_DEST"
-"$QSC_CLT" "@$opts" -destination "$SDP_DEST" -installBaseline com.qnx.qnx800
+
+# Reachability first: the mirror step only fetches metadata. The package bodies are
+# pulled from www.qnx.com during install, and that is where connect timeouts appear.
+echo "Checking reachability of www.qnx.com:443 ..."
+for i in 1 2 3; do
+  printf '  probe %d: ' "$i"
+  curl -sS -o /dev/null -m 20 -w 'http=%{http_code} connect=%{time_connect}s total=%{time_total}s\n' \
+    https://www.qnx.com/swcenter/ || echo "FAILED"
+done
+echo
+
+# p2 opens many parallel connections and qnx.com times some of them out. Retry, raising
+# the ECF file-transfer timeouts each round. A failed attempt removes the destination
+# folder itself, so each retry starts clean - nothing to clean up between rounds.
+installed=0
+for attempt in 1 2 3; do
+  echo "--- install attempt $attempt of 3 ---"
+  mkdir -p "$SDP_DEST"
+
+  vmargs=()
+  if [ "$attempt" -gt 1 ]; then
+    t=$(( attempt * 120000 ))   # 240s, then 360s
+    echo "Raising connect/read timeouts to $(( t / 1000 ))s."
+    vmargs=(-vmargs
+            "-Dorg.eclipse.ecf.provider.filetransfer.retrieve.connectTimeout=$t"
+            "-Dorg.eclipse.ecf.provider.filetransfer.retrieve.readTimeout=$t"
+            "-Dorg.eclipse.ecf.provider.filetransfer.httpclient.retrieve.connectTimeout=$t"
+            "-Dorg.eclipse.ecf.provider.filetransfer.httpclient.retrieve.readTimeout=$t")
+  fi
+
+  if "$QSC_CLT" "@$opts" -destination "$SDP_DEST" -installBaseline com.qnx.qnx800 "${vmargs[@]}"; then
+    installed=1
+    break
+  fi
+
+  if [ "$attempt" -lt 3 ]; then
+    echo
+    echo "Attempt $attempt failed. Waiting 60s before retrying..."
+    sleep 60
+  fi
+done
+
+if [ "$installed" -ne 1 ]; then
+  cat <<'FAIL'
+
+Three attempts all failed.
+
+If the errors were "Connect timed out", this is qnx.com refusing the volume of
+parallel connections from this host, not a problem with your account - the same
+credentials just completed the mirror step.
+
+Worth trying, in order:
+  1. run this script again in a few minutes; the throttling is often temporary
+  2. run it from a different network (a Codespace rebuild usually gets a new IP)
+
+FAIL
+  exit 1
+fi
 
 # --- 6. Verify the toolchain -------------------------------------------------
 if [ ! -f "$SDP_DEST/qnxsdp-env.sh" ]; then
