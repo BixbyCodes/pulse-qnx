@@ -7,14 +7,19 @@
 #    script prints the tool's own -help if they're rejected, so you can correct them fast.
 set -euo pipefail
 
-QNX_HOME="${QNX_HOME:-$HOME/qnx}"          # Software Center install dir
-SDP_DEST="${SDP_DEST:-$HOME/qnx800}"       # SDP 8.0 install dir
+# Install onto whichever volume actually has room. In a GitHub Codespace that is
+# /workspaces (persists across stop/start); elsewhere it is your home directory.
+SDP_ROOT="${SDP_ROOT:-$( [ -d /workspaces ] && echo /workspaces || echo "$HOME" )}"
+QNX_HOME="${QNX_HOME:-$SDP_ROOT/.qnx}"       # Software Center install dir
+SDP_DEST="${SDP_DEST:-$SDP_ROOT/.qnx800}"    # SDP 8.0 install dir
 QSC_CLT="$QNX_HOME/qnxsoftwarecenter/qnxsoftwarecenter_clt"
 
 echo "== QNX SDP 8.0 install =="
 
 # --- 1. Locate the installer -------------------------------------------------
-installer=$(ls -1 "$HOME"/qnx-setup-*-linux.run "$HOME"/qnx-setup-*-lin.run 2>/dev/null | head -1 || true)
+installer=$(ls -1 "$HOME"/qnx-setup-*-linux.run "$HOME"/qnx-setup-*-lin.run \
+                  /workspaces/*/qnx-setup-*-linux.run /workspaces/qnx-setup-*-linux.run \
+                  ./qnx-setup-*-linux.run 2>/dev/null | head -1 || true)
 if [ -z "$installer" ]; then
   cat <<'MSG'
 Software Center installer not found in your home directory.

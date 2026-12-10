@@ -5,7 +5,8 @@
 # Quit QEMU with: Ctrl-a then x
 set -euo pipefail
 
-SDP_DEST="${SDP_DEST:-$HOME/qnx800}"
+SDP_ROOT="${SDP_ROOT:-$( [ -d /workspaces ] && echo /workspaces || echo "$HOME" )}"
+SDP_DEST="${SDP_DEST:-$SDP_ROOT/.qnx800}"
 IMG="$SDP_DEST/images/qemu/qemu/output"
 SNAPSHOT=0
 

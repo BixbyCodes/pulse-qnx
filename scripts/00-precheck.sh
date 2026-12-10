@@ -28,10 +28,12 @@ else
   warn "os: cannot read /etc/os-release"
 fi
 
-# Disk. SDP is ~3.6 GB. The quickstart QEMU disk image reports a large virtual size
-# (~47 GB) but is a sparse VMDK, so actual usage should be far smaller. We warn rather
-# than fail below that, because a 32 GB GitHub Codespace is a supported setup here.
-avail_gb=$(df -BG --output=avail / | tail -1 | tr -dc '0-9')
+# Disk. Measure the volume we will actually install onto, not "/".
+# In a GitHub Codespace "/" and "$HOME" sit on small overlays while /workspaces has the
+# real space, so checking the wrong mount gives a misleading failure.
+install_root="${SDP_ROOT:-$( [ -d /workspaces ] && echo /workspaces || echo "$HOME" )}"
+echo "  - install target: $install_root"
+avail_gb=$(df -BG --output=avail "$install_root" | tail -1 | tr -dc '0-9')
 if [ "${avail_gb:-0}" -ge 60 ]; then
   ok "disk free: ${avail_gb} GB"
 elif [ "${avail_gb:-0}" -ge 25 ]; then
@@ -54,6 +56,11 @@ else
 fi
 
 echo "  - cpus: $(nproc)"
+
+# Show every mount with real room, so a wrong guess is obvious rather than fatal.
+echo "  - volumes with >20 GB free:"
+df -BG --output=target,avail 2>/dev/null | awk 'NR>1 && $2+0 >= 20 {printf "      %-16s %s free\n", $1, $2}'
+
 
 # KVM decides whether QNX boots fast or slow. Not fatal either way.
 if [ -e /dev/kvm ]; then
