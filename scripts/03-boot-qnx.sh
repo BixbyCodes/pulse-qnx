@@ -7,8 +7,23 @@ set -euo pipefail
 
 SDP_ROOT="${SDP_ROOT:-$( [ -d /workspaces ] && echo /workspaces || echo "$HOME" )}"
 SDP_DEST="${SDP_DEST:-$SDP_ROOT/.qnx800}"
-IMG="$SDP_DEST/images/qemu/qemu/output"
 SNAPSHOT=0
+
+# The image lives in one of two places depending on how 02b-get-image.sh got it:
+#   mkqnximage build  -> $SDP_ROOT/qnx-vm/output
+#   quickstart package -> $SDP_DEST/images/qemu/qemu/output
+IMG=""
+for cand in "${QNX_IMG:-}" "$SDP_ROOT/qnx-vm/output" "$SDP_DEST/images/qemu/qemu/output"; do
+  [ -n "$cand" ] && [ -f "$cand/ifs.bin" ] && { IMG="$cand"; break; }
+done
+if [ -z "$IMG" ]; then
+  echo "No bootable image found. Looked in:"
+  echo "  $SDP_ROOT/qnx-vm/output"
+  echo "  $SDP_DEST/images/qemu/qemu/output"
+  echo "Run ./scripts/02b-get-image.sh first, or set QNX_IMG to the directory holding ifs.bin."
+  exit 1
+fi
+echo "Image: $IMG"
 
 for a in "$@"; do
   case "$a" in
@@ -17,8 +32,13 @@ for a in "$@"; do
   esac
 done
 
-[ -f "$IMG/ifs.bin" ]         || { echo "Missing $IMG/ifs.bin — run 02-install-sdp.sh first."; exit 1; }
-[ -f "$IMG/disk-qemu.vmdk" ]  || { echo "Missing $IMG/disk-qemu.vmdk — run 02-install-sdp.sh first."; exit 1; }
+# The data disk is named differently by the two routes; find whichever is there.
+DISK=""
+for d in "$IMG"/disk-qemu.vmdk "$IMG"/disk*.vmdk "$IMG"/disk*.img "$IMG"/*.qcow2; do
+  [ -f "$d" ] && { DISK="$d"; break; }
+done
+[ -n "$DISK" ] || { echo "No data disk found in $IMG. Contents:"; ls -la "$IMG"; exit 1; }
+echo "Disk:  $DISK"
 
 # Hardware acceleration if the host allows it, software emulation if not.
 if [ -r /dev/kvm ] && [ -w /dev/kvm ]; then
@@ -54,7 +74,7 @@ exec qemu-system-x86_64 \
   -smp 4 -m 4G \
   "${snap[@]}" \
   -kernel "$IMG/ifs.bin" \
-  -drive file="$IMG/disk-qemu.vmdk",if=ide \
+  -drive file="$DISK",if=ide \
   -netdev user,id=net0,hostfwd=tcp:127.0.0.1:2222-:22 \
   -device e1000,netdev=net0 \
   -display none \
