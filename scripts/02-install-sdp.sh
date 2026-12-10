@@ -99,7 +99,9 @@ echo "Found: $QSC_CLT"
 
 # --- 4. Activate the licence -------------------------------------------------
 echo "Activating licence..."
-if ! "$QSC_CLT" "@$opts" -syncLicenseKeys -addLicenseKey "$QNX_LICENSE_KEY" -listLicenseKeys; then
+if "$QSC_CLT" -listLicenseKeys 2>/dev/null | grep -q "Activated"; then
+  echo "A licence is already activated on this machine; skipping."
+elif ! "$QSC_CLT" "@$opts" -syncLicenseKeys -addLicenseKey "$QNX_LICENSE_KEY" -listLicenseKeys; then
   echo
   echo "Licence activation failed. Flags this build actually accepts:"
   "$QSC_CLT" -help 2>&1 | head -80
@@ -107,10 +109,22 @@ if ! "$QSC_CLT" "@$opts" -syncLicenseKeys -addLicenseKey "$QNX_LICENSE_KEY" -lis
 fi
 
 # --- 5. Install SDP 8.0 ------------------------------------------------------
-# No -mirrorBaseline: mirroring is for offline/multi-host deployment and costs ~20 min
-# plus a lot of disk. A direct -installBaseline downloads only what it needs.
+# -mirrorBaseline IS required: without it -installBaseline fails with
+#   "Cannot find anything in local repository, run with -mirrorBaseline first"
+# The mirror is a local copy of the package repository. It lands under the user
+# configuration directory (~/.qnx), NOT under -destination, so watch that volume.
 echo
-echo "Installing SDP 8.0 to $SDP_DEST (this is the slow part, 10-25 min of downloads)..."
+echo "Disk before mirroring:"
+df -h "$HOME" "$SDP_ROOT" | sed 1d
+echo
+echo "Step 1 of 2: mirroring the qnx800 repository (the slow part, ~15-25 min)..."
+"$QSC_CLT" "@$opts" -mirrorBaseline qnx800
+
+echo
+echo "Disk after mirroring:"
+df -h "$HOME" "$SDP_ROOT" | sed 1d
+echo
+echo "Step 2 of 2: installing SDP 8.0 to $SDP_DEST..."
 mkdir -p "$SDP_DEST"
 "$QSC_CLT" "@$opts" -destination "$SDP_DEST" -installBaseline com.qnx.qnx800
 
