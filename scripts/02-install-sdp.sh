@@ -56,14 +56,9 @@ fi
 : "${MYQNX_PASS:=}"
 : "${QNX_LICENSE_KEY:=}"
 
-[ -n "$MYQNX_USER" ]       || read -r -p  "myQNX username (no '@' in it): " MYQNX_USER
+[ -n "$MYQNX_USER" ]       || read -r -p  "myQNX login (usually your email address): " MYQNX_USER
 [ -n "$MYQNX_PASS" ]       || { read -r -s -p "myQNX password: " MYQNX_PASS; echo; }
 [ -n "$QNX_LICENSE_KEY" ]  || read -r -p  "QNX licence key (from License Manager > Summary): " QNX_LICENSE_KEY
-
-case "$MYQNX_USER" in
-  *@*) echo "ERROR: your myQNX username contains '@'. QNX rejects these without a clear error."
-       echo "       Use the username, not the email address."; exit 1 ;;
-esac
 
 # QNX's CLI reference warns that -myqnx.password on the command line is written to the
 # log in cleartext (and is visible via `ps`). It documents an options file instead:
