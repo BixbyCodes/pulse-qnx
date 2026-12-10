@@ -17,8 +17,25 @@ ssh_opts=(-p "$PORT" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null
 
 echo "== QNX gate check =="
 echo "Target: $USER_@$HOST:$PORT"
-echo "Password is 'qnxuser' — install a key with ssh-copy-id to stop being asked."
 echo
+
+# Key-based auth, set up once. There are 15 probes below and each is its own SSH
+# session, so password auth would mean typing 'qnxuser' fifteen times - and Pulse
+# itself needs non-interactive access anyway.
+KEY="${QNX_KEY:-$HOME/.ssh/id_ed25519}"
+if [ ! -f "$KEY" ]; then
+  echo "No SSH key at $KEY — generating one..."
+  ssh-keygen -t ed25519 -N '' -f "$KEY" -C "pulse-qnx" >/dev/null
+fi
+ssh_opts+=(-i "$KEY")
+
+if ! ssh -o BatchMode=yes "${ssh_opts[@]}" "$USER_@$HOST" true 2>/dev/null; then
+  echo "Installing your public key on the target."
+  echo "You will be asked for qnxuser's password ONCE. It is: qnxuser"
+  ssh-copy-id -i "$KEY.pub" "${ssh_opts[@]}" "$USER_@$HOST" >/dev/null 2>&1 || true
+  echo
+fi
+ssh_opts+=(-o BatchMode=yes)
 
 if ! ssh "${ssh_opts[@]}" "$USER_@$HOST" true 2>/dev/null; then
   cat <<'MSG'
@@ -27,8 +44,11 @@ if ! ssh "${ssh_opts[@]}" "$USER_@$HOST" true 2>/dev/null; then
 Check, in order:
   1. Is 03-boot-qnx.sh still running in another terminal?
   2. Did it reach a login prompt, or stall? Under TCG, give it 60s.
-  3. Is sshd running on the target? At the QNX console: ps -A | grep sshd
-  4. Does the guest have an address? At the QNX console: ifconfig
+  3. Is sshd running on the target? At the QNX console: pidin | grep sshd
+  4. Does the guest have an address? At the QNX console: ifconfig vtnet0
+     It should show an inet address in the 10.0.2.x range (QEMU's user-mode DHCP).
+  5. Did the key install fail? Try it by hand, password qnxuser:
+       ssh -p PORT qnxuser@127.0.0.1
 
 Per the plan: if this is still failing at the end of Dec 11, abort the hackathon and
 put the time into Winter of Code (closes Dec 31) and CodeBuild 2.0 (closes Jan 3).
