@@ -7,6 +7,13 @@
 #
 # Nothing is written to disk or to your shell history. Run it as many times as you like
 # with different spellings of the username.
+#
+# ⚠️ KNOWN LIMITATION: a REJECTED verdict is not conclusive. This posts the form cold,
+#    without first fetching the login page, so it carries no session cookie and no CSRF
+#    token. A site that requires either will answer "Invalid email address or password"
+#    for every request, correct credentials included. Treat ACCEPTED as meaningful and
+#    REJECTED as "inconclusive, test with the real mirror instead" - 02-install-sdp.sh
+#    surfaces an authentication failure within about a minute, so it is a cheap test too.
 set -euo pipefail
 
 : "${MYQNX_USER:=}"
