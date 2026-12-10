@@ -28,22 +28,29 @@ else
   warn "os: cannot read /etc/os-release"
 fi
 
-# Disk. The quickstart QEMU image alone unpacks to ~47 GB.
+# Disk. SDP is ~3.6 GB. The quickstart QEMU disk image reports a large virtual size
+# (~47 GB) but is a sparse VMDK, so actual usage should be far smaller. We warn rather
+# than fail below that, because a 32 GB GitHub Codespace is a supported setup here.
 avail_gb=$(df -BG --output=avail / | tail -1 | tr -dc '0-9')
-if [ "${avail_gb:-0}" -ge 90 ]; then
+if [ "${avail_gb:-0}" -ge 60 ]; then
   ok "disk free: ${avail_gb} GB"
-elif [ "${avail_gb:-0}" -ge 60 ]; then
-  warn "disk free: ${avail_gb} GB — tight. SDP ~3.6 GB + QEMU image unpacks to ~47 GB. 100 GB recommended."
+elif [ "${avail_gb:-0}" -ge 25 ]; then
+  warn "disk free: ${avail_gb} GB — workable but watch it."
+  warn "  SDP needs ~3.6 GB. The QEMU image's virtual size is ~47 GB but the file is sparse,"
+  warn "  so real usage is normally a few GB. If you run out during 02-install-sdp.sh, say so —"
+  warn "  the Custom Target Image builder can produce a much smaller image instead."
 else
-  bad "disk free: ${avail_gb} GB — not enough. Need ~60 GB minimum, 100 GB recommended."
+  bad "disk free: ${avail_gb} GB — too small even for the toolchain. Need 25 GB minimum."
 fi
 
 # RAM
 ram_gb=$(awk '/MemTotal/ {printf "%.0f", $2/1048576}' /proc/meminfo)
 if [ "${ram_gb:-0}" -ge 8 ]; then
   ok "ram: ${ram_gb} GB"
+elif [ "${ram_gb:-0}" -ge 4 ]; then
+  warn "ram: ${ram_gb} GB — tight. Boot QEMU with -m 2G instead of 4G if it struggles."
 else
-  bad "ram: ${ram_gb} GB — QEMU guest wants 4 GB. Use 8 GB or more."
+  bad "ram: ${ram_gb} GB — QEMU guest needs at least 2 GB plus headroom."
 fi
 
 echo "  - cpus: $(nproc)"
