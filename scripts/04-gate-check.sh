@@ -1,0 +1,103 @@
+#!/usr/bin/env bash
+# THE GATE. Run this with 03-boot-qnx.sh running in another terminal.
+#
+# Two jobs:
+#   1. Prove QNX is up and reachable over SSH  -> clears the Dec 11 abort gate
+#   2. Harvest real command output into fixtures/ -> so the dashboard can be built
+#      on your Mac against real data, with no VM running
+set -euo pipefail
+
+HOST="${QNX_HOST:-127.0.0.1}"
+PORT="${QNX_PORT:-2222}"
+USER_="${QNX_USER:-qnxuser}"
+OUT="${1:-fixtures}"
+
+ssh_opts=(-p "$PORT" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null
+          -o LogLevel=ERROR -o ConnectTimeout=10)
+
+echo "== QNX gate check =="
+echo "Target: $USER_@$HOST:$PORT"
+echo "Password is 'qnxuser' — install a key with ssh-copy-id to stop being asked."
+echo
+
+if ! ssh "${ssh_opts[@]}" "$USER_@$HOST" true 2>/dev/null; then
+  cat <<'MSG'
+✗ GATE NOT CLEARED — cannot reach QNX over SSH.
+
+Check, in order:
+  1. Is 03-boot-qnx.sh still running in another terminal?
+  2. Did it reach a login prompt, or stall? Under TCG, give it 60s.
+  3. Is sshd running on the target? At the QNX console: ps -A | grep sshd
+  4. Does the guest have an address? At the QNX console: ifconfig
+
+Per the plan: if this is still failing at the end of Dec 11, abort the hackathon and
+put the time into Winter of Code (closes Dec 31) and CodeBuild 2.0 (closes Jan 3).
+MSG
+  exit 1
+fi
+
+echo "✓ SSH reachable — GATE CLEARED"
+echo
+
+mkdir -p "$OUT"
+
+# Each of these feeds a specific panel of the dashboard.
+declare -a probes=(
+  "uname:uname -a"
+  "sysinfo:pidin info"
+  "procs:pidin"
+  "sched:pidin sched"
+  "channels:pidin ch"
+  "fds:pidin fds"
+  "mem:pidin mem"
+  "args:pidin arg"
+  "env:pidin env"
+  "timers:pidin timers"
+  "irqs:pidin irq"
+  "hogs:hogs -n -%1 1 2"
+  "slog:sloginfo"
+  "proc_dir:ls /proc"
+  "pidin_help:pidin -h"
+)
+
+echo "Harvesting fixtures into $OUT/ ..."
+for p in "${probes[@]}"; do
+  name="${p%%:*}"; cmd="${p#*:}"
+  if ssh "${ssh_opts[@]}" "$USER_@$HOST" "$cmd" > "$OUT/$name.txt" 2> "$OUT/$name.err"; then
+    lines=$(wc -l < "$OUT/$name.txt")
+    printf '  ✓ %-12s %5s lines  (%s)\n' "$name" "$lines" "$cmd"
+    rm -f "$OUT/$name.err"
+  else
+    printf '  ✗ %-12s failed      (%s)\n' "$name" "$cmd"
+  fi
+done
+
+cat > "$OUT/README.md" <<'MSG'
+# Fixtures — real QNX 8.0 command output
+
+Harvested from a live QNX target by `scripts/04-gate-check.sh`.
+
+These exist so the dashboard parsers can be built and tested on a Mac with no QNX
+running. Each file maps to a dashboard panel:
+
+| File | Feeds |
+|---|---|
+| `procs.txt` | process + thread list |
+| `sched.txt` | priorities, scheduling policy, thread states (READY/BLOCKED/REPLY-blocked…) |
+| `channels.txt` | channels per process — **nodes** of the message-passing graph |
+| `fds.txt` | fd/connection table — **edges** of the message-passing graph |
+| `mem.txt` | per-process memory |
+| `hogs.txt` | CPU usage over time |
+| `sysinfo.txt` | system/CPU summary panel |
+| `slog.txt` | system log stream |
+
+`channels.txt` + `fds.txt` together are the centrepiece: connections map to channels,
+which is how you reconstruct who is sending messages to whom.
+MSG
+
+echo
+echo "Fixtures written to $OUT/. Commit them — they're the dashboard's test data."
+echo
+echo "Most important files to look at now:"
+echo "  $OUT/channels.txt  and  $OUT/fds.txt   <- the message-passing graph lives here"
+echo "  $OUT/sched.txt                          <- thread states and priorities"

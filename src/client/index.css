@@ -1,0 +1,35 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html, body, #root { height: 100%; }
+  body {
+    @apply bg-ink-900 text-text font-mono text-[13px] antialiased;
+    overflow: hidden;
+  }
+}
+
+@layer components {
+  .panel { @apply bg-ink-800 border border-wire rounded-md overflow-hidden flex flex-col; }
+  .panel-head {
+    @apply px-3 py-2 text-[10px] uppercase tracking-[0.12em] text-text-faint
+           border-b border-wire bg-ink-700/40 flex items-center justify-between shrink-0;
+  }
+  .panel-body { @apply overflow-auto flex-1 min-h-0; }
+}
+
+/* A single travelling dash communicates "messages are flowing here" without
+   animating anything expensive. */
+@keyframes flow { to { stroke-dashoffset: -12; } }
+.edge-active { animation: flow 0.6s linear infinite; }
+
+@keyframes pulse-ring {
+  0%   { r: 18; opacity: 0.55; }
+  100% { r: 34; opacity: 0;    }
+}
+.alert-ring { animation: pulse-ring 1.6s ease-out infinite; }
+
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { @apply bg-wire rounded; }

@@ -1,0 +1,31 @@
+{
+  "name": "QNX 8.0 dev host",
+  "// why this image": "QNX SDP 8.0 officially supports Ubuntu 22.04 LTS on x86_64 only. Not ARM, not macOS.",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-22.04",
+
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": { "version": "22" }
+  },
+
+  "// hostRequirements": "4-core machine. 120 free core-hours/month means ~30 hours here.",
+  "hostRequirements": {
+    "cpus": 4,
+    "memory": "16gb",
+    "storage": "32gb"
+  },
+
+  "// forwardPorts": "5173 Pulse UI, 7070 collector websocket. Codespaces forwards these to your browser, so no SSH tunnel is needed.",
+  "forwardPorts": [5173, 7070],
+  "portsAttributes": {
+    "5173": { "label": "Pulse UI", "onAutoForward": "openBrowser" },
+    "7070": { "label": "Pulse collector", "onAutoForward": "silent" }
+  },
+
+  "postCreateCommand": "cd /workspaces/$(ls /workspaces | head -1) && npm install --no-fund --no-audit || true",
+
+  "customizations": {
+    "vscode": {
+      "extensions": ["dbaeumer.vscode-eslint", "esbenp.prettier-vscode"]
+    }
+  }
+}

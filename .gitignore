@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.wscheck.mjs
+
+# never commit QNX credentials or installers
+.env
+*.run
+*.licence
+*.license
+licence.txt
+qnx-credentials*
+options_file

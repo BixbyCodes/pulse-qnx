@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+# Run this FIRST on the Ubuntu VM. Confirms the machine can actually host QNX SDP 8.0.
+set -euo pipefail
+
+fail=0
+ok()   { printf '  \033[32m✓\033[0m %s\n' "$1"; }
+bad()  { printf '  \033[31m✗\033[0m %s\n' "$1"; fail=1; }
+warn() { printf '  \033[33m!\033[0m %s\n' "$1"; }
+
+echo "== QNX SDP 8.0 host precheck =="
+
+# Architecture — this is the hard requirement.
+arch=$(uname -m)
+if [ "$arch" = "x86_64" ]; then
+  ok "architecture: $arch"
+else
+  bad "architecture: $arch — QNX SDP is NOT supported on ARM hosts. You need x86_64."
+fi
+
+# OS — official support is Ubuntu 22.04/24.04 LTS or RHEL 9.
+if [ -r /etc/os-release ]; then
+  . /etc/os-release
+  case "${VERSION_ID:-}" in
+    22.04|24.04) ok "os: $PRETTY_NAME" ;;
+    *)           warn "os: ${PRETTY_NAME:-unknown} — official support is Ubuntu 22.04 or 24.04 LTS" ;;
+  esac
+else
+  warn "os: cannot read /etc/os-release"
+fi
+
+# Disk. The quickstart QEMU image alone unpacks to ~47 GB.
+avail_gb=$(df -BG --output=avail / | tail -1 | tr -dc '0-9')
+if [ "${avail_gb:-0}" -ge 90 ]; then
+  ok "disk free: ${avail_gb} GB"
+elif [ "${avail_gb:-0}" -ge 60 ]; then
+  warn "disk free: ${avail_gb} GB — tight. SDP ~3.6 GB + QEMU image unpacks to ~47 GB. 100 GB recommended."
+else
+  bad "disk free: ${avail_gb} GB — not enough. Need ~60 GB minimum, 100 GB recommended."
+fi
+
+# RAM
+ram_gb=$(awk '/MemTotal/ {printf "%.0f", $2/1048576}' /proc/meminfo)
+if [ "${ram_gb:-0}" -ge 8 ]; then
+  ok "ram: ${ram_gb} GB"
+else
+  bad "ram: ${ram_gb} GB — QEMU guest wants 4 GB. Use 8 GB or more."
+fi
+
+echo "  - cpus: $(nproc)"
+
+# KVM decides whether QNX boots fast or slow. Not fatal either way.
+if [ -e /dev/kvm ]; then
+  if [ -r /dev/kvm ] && [ -w /dev/kvm ]; then
+    ok "/dev/kvm present and usable — QEMU will use hardware acceleration (fast)"
+  else
+    warn "/dev/kvm present but not accessible — run: sudo usermod -aG kvm \$USER, then log out and back in"
+  fi
+else
+  warn "no /dev/kvm — nested virtualisation is off. QEMU falls back to TCG software emulation."
+  warn "  Still works, just slow (~30s+ boots). Don't build a demo that measures real-time latency."
+fi
+
+echo
+if [ "$fail" -eq 0 ]; then
+  echo "Precheck passed. Next: ./scripts/01-install-deps.sh"
+else
+  echo "Precheck FAILED. Fix the ✗ items before continuing — a different VM is usually the answer."
+  exit 1
+fi
