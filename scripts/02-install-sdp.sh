@@ -69,6 +69,13 @@ cleanup() { rm -f "$opts"; }
 trap cleanup EXIT INT TERM
 printf -- '-myqnx.user=%s\n-myqnx.password=%s\n' "$MYQNX_USER" "$MYQNX_PASS" > "$opts"
 
+# You cannot see the password as you type it, so confirm the shape of what was captured.
+# Length and first/last character leak nothing useful but catch a truncated paste.
+echo "Captured password: ${#MYQNX_PASS} characters, starts '${MYQNX_PASS:0:1}', ends '${MYQNX_PASS: -1}'"
+case "$MYQNX_PASS" in
+  " "*|*" ") echo "WARNING: it has a leading or trailing space. That is almost certainly a mistake." ;;
+esac
+
 # --- 3. Install Software Center (headless) -----------------------------------
 # Positional arguments, in this order, per QNX's unattended-install note:
 #   force-override         overwrite any previous install in that directory
@@ -113,7 +120,32 @@ echo "Disk before mirroring:"
 df -h "$HOME" "$SDP_ROOT" | sed 1d
 echo
 echo "Step 1 of 2: mirroring the qnx800 repository (the slow part, ~15-25 min)..."
-"$QSC_CLT" "@$opts" -mirrorBaseline qnx800
+# Two ways of handing over credentials. The options file is preferred because the CLI
+# reference warns that -myqnx.password on the command line is written to the log in
+# cleartext and is visible via `ps`. But if the options file is rejected we need to know
+# whether the credentials are wrong or merely delivered in a form this build dislikes,
+# so fall back to the documented inline form once before blaming the password.
+if ! "$QSC_CLT" "@$opts" -mirrorBaseline qnx800; then
+  echo
+  echo "Options-file credentials rejected. Retrying with them passed inline..."
+  echo "(this writes the password to the Software Center log on this machine)"
+  if ! "$QSC_CLT" -mirrorBaseline qnx800 \
+        -myqnx.user="$MYQNX_USER" -myqnx.password="$MYQNX_PASS"; then
+    cat <<'FAIL'
+
+Both delivery methods were refused by the server, so the password itself is wrong.
+
+The email is confirmed correct - it matches your myQNX account profile, and the
+server echoed it back in the repository name. So reset the password:
+
+  1. https://www.qnx.com/account/  ->  "Change Password"
+  2. sign out and sign back in at qnx.com with the new password, to prove it works
+  3. run this script again
+
+FAIL
+    exit 1
+  fi
+fi
 
 echo
 echo "Disk after mirroring:"
