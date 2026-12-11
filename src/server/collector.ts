@@ -41,6 +41,10 @@ export class Collector {
     if (this.timer) return;
     const period = this.opts.intervalMs ?? 500;
     const loop = async () => {
+      // Nothing to poll down a dead transport: every command would fail and the
+      // server is already trying to reconnect. Polling anyway turns one problem
+      // into two errors a second.
+      if (!this.source.connected) return;
       // Skip if the previous poll is still in flight — a slow target must not queue up.
       if (!this.running) {
         this.running = true;

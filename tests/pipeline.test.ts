@@ -3,7 +3,8 @@
  * Proves the production code path works before a real target exists.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { MockSource } from "../src/server/source.js";
+import { Collector } from "../src/server/collector.js";
+import { MockSource, type QnxSource } from "../src/server/source.js";
 import { parseThreadTable } from "../src/parsers/pidin.js";
 import {
   buildAlerts, deriveEdgesFromBlocking, detectPriorityInversions, groupIntoProcesses,
@@ -83,5 +84,48 @@ describe("mock source timeline", () => {
     expect(names).toContain("procnto-smp");
     expect(names).toContain("io-pkt-v6-hc");
     expect(names).toContain("critical-ctl");
+  });
+});
+
+describe("collector resilience", () => {
+  /** A source that can be made to fail and recover, like a target that reboots. */
+  class FlakySource implements QnxSource {
+    readonly target = "flaky";
+    connected = false;
+    runs = 0;
+    async connect() { this.connected = true; }
+    async close() { this.connected = false; }
+    run(): Promise<string> {
+      if (!this.connected) return Promise.reject(new Error("not connected"));
+      this.runs++;
+      return Promise.resolve("     pid tid name       prio STATE\n   1   1 procnto  10r RECEIVE  1\n");
+    }
+  }
+
+  it("does not poll while the transport is down, and resumes when it returns", async () => {
+    const src = new FlakySource();
+    const errors: string[] = [];
+    const snaps: number[] = [];
+
+    const c = new Collector(src, {
+      intervalMs: 10,
+      onSnapshot: (s) => snaps.push(s.ts),
+      onError: (e) => errors.push(e.message),
+    });
+
+    // Down before it even starts: the loop must stay quiet rather than erroring.
+    c.start();
+    await new Promise((r) => setTimeout(r, 60));
+    expect(snaps).toHaveLength(0);
+    expect(errors).toHaveLength(0);
+    expect(src.runs).toBe(0);
+
+    // Target comes up. No restart, no intervention.
+    await src.connect();
+    await new Promise((r) => setTimeout(r, 80));
+    c.stop();
+
+    expect(snaps.length).toBeGreaterThan(0);
+    expect(errors).toHaveLength(0);
   });
 });

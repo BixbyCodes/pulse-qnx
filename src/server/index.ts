@@ -83,32 +83,62 @@ async function main() {
   console.log(`[pulse] websocket listening on :${PORT}`);
   console.log(`[pulse] target ${source.target}${MOCK ? "  (MOCK MODE)" : ""}`);
 
-  try {
-    await source.connect();
-    status = { type: "status", connected: true, target: source.target };
-    broadcast(status);
-    console.log("[pulse] connected");
-  } catch (e) {
-    const error = e instanceof Error ? e.message : String(e);
-    status = { type: "status", connected: false, target: source.target, error };
-    broadcast(status);
-    console.error(`[pulse] connect failed: ${error}`);
-    console.error("[pulse] is 03-boot-qnx.sh running? try PULSE_MOCK=1 to work without a target.");
-    process.exitCode = 1;
-    return;
-  }
+  // Keep trying, rather than exiting when the target is not there.
+  //
+  // The target is a QEMU process on the same machine, and it stops: a codespace
+  // suspends, someone runs 03-boot-qnx.sh --stop, QNX reboots. Exiting on the
+  // first refused connection means the dashboard has to be restarted by hand
+  // every time - including in the middle of a recording, which is when it is
+  // least welcome. A reboot should look like a reconnect, not a crash.
+  const RECONNECT_MS = 3_000;
+  let reconnecting = false;
+  let lastError = "";
+
+  const tryConnect = async (): Promise<void> => {
+    if (reconnecting || source.connected) return;
+    reconnecting = true;
+    try {
+      await source.close().catch(() => {});
+      await source.connect();
+      lastError = "";
+      status = { type: "status", connected: true, target: source.target };
+      broadcast(status);
+      console.log("[pulse] connected");
+    } catch (e) {
+      const error = e instanceof Error ? e.message : String(e);
+      // Only log a change, or a dead target fills the terminal every 3 seconds.
+      if (error !== lastError) {
+        lastError = error;
+        console.error(`[pulse] waiting for target: ${error}`);
+        console.error("[pulse] start it with ./scripts/03-boot-qnx.sh --background,");
+        console.error("[pulse] or run with PULSE_MOCK=1 to work without one.");
+      }
+      status = { type: "status", connected: false, target: source.target, error };
+      broadcast(status);
+    } finally {
+      reconnecting = false;
+    }
+  };
+
+  await tryConnect();
+  const reconnectTimer = setInterval(() => { void tryConnect(); }, RECONNECT_MS);
 
   const collector = new Collector(source, {
     intervalMs: Number(process.env.PULSE_INTERVAL ?? 500),
     onSnapshot: (s) => { latest = s; broadcast({ type: "snapshot", data: s }); },
     onError: (e) => {
-      console.error(`[pulse] poll error: ${e.message}`);
+      if (e.message !== lastError) {
+        lastError = e.message;
+        console.error(`[pulse] poll error: ${e.message}`);
+      }
       broadcast({ type: "status", connected: false, target: source.target, error: e.message });
+      void tryConnect();
     },
   });
   collector.start();
 
   const shutdown = async () => {
+    clearInterval(reconnectTimer);
     collector.stop();
     await source.close();
     wss.close();

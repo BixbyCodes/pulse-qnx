@@ -13,6 +13,8 @@ export interface QnxSource {
   connect(): Promise<void>;
   run(cmd: string): Promise<string>;
   close(): Promise<void>;
+  /** False once the transport has dropped, so the server knows to reconnect. */
+  readonly connected: boolean;
 }
 
 // ---------------------------------------------------------------------------
@@ -36,6 +38,8 @@ export class SshSource implements QnxSource {
     this.target = `${opts.username}@${opts.host}:${opts.port}`;
   }
 
+  get connected(): boolean { return this.client !== null; }
+
   async connect(): Promise<void> {
     const { Client } = await import("ssh2");
     const client = new Client();
@@ -53,6 +57,14 @@ export class SshSource implements QnxSource {
         readyTimeout: 15_000,
       });
     });
+
+    // A target that reboots, or a QEMU that is stopped, closes the transport
+    // without any command failing first. Drop the handle so `connected` turns
+    // false and the server can reconnect instead of retrying down a dead socket.
+    const forget = () => { if (this.client === client) this.client = null; };
+    client.on("close", forget);
+    client.on("end", forget);
+    client.on("error", forget);
 
     this.client = client;
   }
@@ -75,8 +87,10 @@ export class SshSource implements QnxSource {
   }
 
   async close(): Promise<void> {
-    this.client?.end();
+    const client = this.client;
     this.client = null;
+    client?.removeAllListeners();
+    client?.end();
   }
 }
 
@@ -100,8 +114,10 @@ export class MockSource implements QnxSource {
   readonly target = "mock://synthetic-qnx";
   private t0 = Date.now();
 
-  async connect(): Promise<void> { this.t0 = Date.now(); }
-  async close(): Promise<void> {}
+  private open = false;
+  get connected(): boolean { return this.open; }
+  async connect(): Promise<void> { this.t0 = Date.now(); this.open = true; }
+  async close(): Promise<void> { this.open = false; }
 
   /**
    * The timeline loops every 30s: healthy (0-8) -> busy (8-14) -> inversion (14-26)
