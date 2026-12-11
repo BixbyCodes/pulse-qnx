@@ -6,10 +6,17 @@
  *
  * Config, all via env:
  *   PULSE_MOCK=1          run without a target, with a scripted priority inversion
- *   QNX_HOST=127.0.0.1    target host
- *   QNX_PORT=2222         target SSH port (QEMU forwards 2222 -> 22)
- *   QNX_USER=qnxuser      target user
- *   QNX_PASS=qnxuser      target password (or QNX_KEY=/path/to/id_ed25519)
+ *   PULSE_TARGET_HOST=127.0.0.1  target host
+ *   PULSE_TARGET_PORT=2222       target SSH port (QEMU forwards 2222 -> 22)
+ *   PULSE_TARGET_USER=qnxuser    target user
+ *   PULSE_TARGET_PASS=qnxuser    target password
+ *   PULSE_TARGET_KEY=/path/to/id_ed25519   private key, used instead of a password
+ *
+ * Deliberately not QNX_HOST or QNX_TARGET. Those belong to the SDP: qnxsdp-env.sh
+ * sets QNX_HOST to the host toolchain directory, so reading it as a hostname breaks
+ * for every developer who has sourced the SDP environment - i.e. anyone compiling
+ * anything. QNX_USER / QNX_PASS / QNX_KEY are still honoured as fallbacks, since the
+ * SDP does not define those.
  *   PULSE_PORT=7070       WebSocket port
  *   PULSE_INTERVAL=500    poll period in ms
  */
@@ -26,12 +33,14 @@ const MOCK = process.env.PULSE_MOCK === "1";
 function makeSource(): QnxSource {
   if (MOCK) return new MockSource();
 
-  const key = process.env.QNX_KEY;
+  const key = process.env.PULSE_TARGET_KEY ?? process.env.QNX_KEY;
   return new SshSource({
-    host: process.env.QNX_HOST ?? "127.0.0.1",
-    port: Number(process.env.QNX_PORT ?? 2222),
-    username: process.env.QNX_USER ?? "qnxuser",
-    ...(key ? { privateKey: readFileSync(key) } : { password: process.env.QNX_PASS ?? "qnxuser" }),
+    host: process.env.PULSE_TARGET_HOST ?? "127.0.0.1",
+    port: Number(process.env.PULSE_TARGET_PORT ?? 2222),
+    username: process.env.PULSE_TARGET_USER ?? process.env.QNX_USER ?? "qnxuser",
+    ...(key
+      ? { privateKey: readFileSync(key) }
+      : { password: process.env.PULSE_TARGET_PASS ?? process.env.QNX_PASS ?? "qnxuser" }),
   });
 }
 

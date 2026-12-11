@@ -38,16 +38,20 @@ a prio-4 logger. Mocking happens at the *text* layer, so the real parsers and an
 With `scripts/03-boot-qnx.sh` running from the repo root:
 
 ```bash
-QNX_HOST=127.0.0.1 QNX_PORT=2222 QNX_USER=qnxuser QNX_PASS=qnxuser npm run dev
+PULSE_TARGET_HOST=127.0.0.1 PULSE_TARGET_PORT=2222 \
+PULSE_TARGET_USER=qnxuser PULSE_TARGET_PASS=qnxuser npm run dev
 ```
 
 | Env | Default | |
 |---|---|---|
 | `PULSE_MOCK` | — | `1` to run with no target |
-| `QNX_HOST` | `127.0.0.1` | target host |
-| `QNX_PORT` | `2222` | QEMU forwards 2222 → 22 |
-| `QNX_USER` | `qnxuser` | |
-| `QNX_PASS` | `qnxuser` | or set `QNX_KEY=/path/to/key` |
+| `PULSE_TARGET_HOST` | `127.0.0.1` | target host |
+| `PULSE_TARGET_PORT` | `2222` | QEMU forwards 2222 → 22 |
+| `PULSE_TARGET_USER` | `qnxuser` | |
+| `PULSE_TARGET_PASS` | `qnxuser` | or set `PULSE_TARGET_KEY=/path/to/key` |
+
+Not `QNX_HOST`: the SDP's `qnxsdp-env.sh` already uses that name for the host
+toolchain directory.
 | `PULSE_PORT` | `7070` | WebSocket port |
 | `PULSE_INTERVAL` | `500` | poll period, ms |
 

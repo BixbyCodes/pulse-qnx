@@ -7,9 +7,12 @@
 #      on your Mac against real data, with no VM running
 set -euo pipefail
 
-HOST="${QNX_HOST:-127.0.0.1}"
-PORT="${QNX_PORT:-2222}"
-USER_="${QNX_USER:-qnxuser}"
+# NOT QNX_HOST / QNX_TARGET: the SDP owns those. qnxsdp-env.sh sets QNX_HOST to the
+# host toolchain directory, so anyone who has sourced it - which is everyone who uses
+# the compiler - would have this script try to SSH to /path/to/host/linux/x86_64.
+HOST="${PULSE_TARGET_HOST:-127.0.0.1}"
+PORT="${PULSE_TARGET_PORT:-2222}"
+USER_="${PULSE_TARGET_USER:-qnxuser}"
 OUT="${1:-fixtures}"
 
 # base_opts carries no -i. ssh-copy-id takes its own -i for the PUBLIC key and
@@ -25,7 +28,7 @@ echo
 # Key-based auth, set up once. There are 15 probes below and each is its own SSH
 # session, so password auth would mean typing 'qnxuser' fifteen times - and Pulse
 # itself needs non-interactive access anyway.
-KEY="${QNX_KEY:-$HOME/.ssh/id_ed25519}"
+KEY="${PULSE_TARGET_KEY:-$HOME/.ssh/id_ed25519}"
 if [ ! -f "$KEY" ]; then
   echo "No SSH key at $KEY — generating one..."
   ssh-keygen -t ed25519 -N '' -f "$KEY" -C "pulse-qnx" >/dev/null
