@@ -3,7 +3,15 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Live visual debugger for QNX 8.0 systems — message-passing graph, thread states, priority inversion detection",
+  "description": "Live visual debugger for QNX 8.0 systems \u2014 message-passing graph, thread states, priority inversion detection",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/BixbyCodes/pulse-qnx.git"
+  },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "dev": "concurrently -n server,client -c cyan,magenta \"npm:dev:server\" \"npm:dev:client\"",
     "dev:server": "tsx watch src/server/index.ts",

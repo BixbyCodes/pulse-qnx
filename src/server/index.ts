@@ -61,6 +61,20 @@ function makeSource(): QnxSource {
 async function main() {
   const source = makeSource();
   const wss = new WebSocketServer({ port: PORT });
+
+  // Without this the process dies on an unhandled 'error' event and prints a
+  // stack trace. The overwhelmingly likely cause is a second copy of Pulse, or
+  // anything else, already on the port - which deserves a sentence, not a trace.
+  wss.on("error", (err: NodeJS.ErrnoException) => {
+    if (err.code === "EADDRINUSE") {
+      console.error(`[pulse] port ${PORT} is already in use.`);
+      console.error("[pulse] another copy of Pulse is probably still running.");
+      console.error(`[pulse] free it, or start with PULSE_PORT=<other> (and VITE_PULSE_WS to match).`);
+    } else {
+      console.error(`[pulse] websocket server error: ${err.message}`);
+    }
+    process.exit(1);
+  });
   const clients = new Set<WebSocket>();
 
   let latest: Snapshot | null = null;
