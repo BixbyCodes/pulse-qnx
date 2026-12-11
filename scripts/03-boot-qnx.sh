@@ -138,13 +138,32 @@ if [ "$BACKGROUND" -eq 1 ]; then
     -daemonize
 
   echo "Console log: $CONSOLE_LOG"
-  printf 'Waiting for SSH on port %s ' "$SSH_PORT"
+
+  # Wait for an SSH BANNER, not merely for the port to accept.
+  #
+  # QEMU's hostfwd listens from the moment QEMU starts and only then dials the
+  # guest, so a successful TCP connect says nothing about whether QNX has
+  # finished booting - it succeeds on the first attempt, every time. The first
+  # version of this loop returned instantly and the next script then failed with
+  # "Connection timed out during banner exchange", which reads like a broken
+  # target rather than one that simply is not up yet.
+  #
+  # A real sshd announces itself with a line beginning "SSH-". That is the
+  # earliest honest signal that the guest is ready.
+  ssh_banner_ready() {
+    local line=""
+    exec 3<>/dev/tcp/127.0.0.1/"$SSH_PORT" 2>/dev/null || return 1
+    read -t 4 -r line <&3 2>/dev/null || true
+    exec 3>&- 2>/dev/null || true
+    case "$line" in SSH-*) return 0 ;; *) return 1 ;; esac
+  }
+
+  printf 'Waiting for sshd on port %s ' "$SSH_PORT"
   for _ in $(seq 1 90); do
-    if (exec 3<>/dev/tcp/127.0.0.1/"$SSH_PORT") 2>/dev/null; then
-      exec 3>&- 2>/dev/null || true
+    if ssh_banner_ready; then
       echo
       echo
-      echo "QNX is up. SSH port $SSH_PORT is open."
+      echo "QNX is up. sshd is answering on port $SSH_PORT."
       echo "  next:   ./scripts/04-gate-check.sh"
       echo "  stop:   $0 --stop"
       echo "  status: $0 --status"
@@ -154,7 +173,7 @@ if [ "$BACKGROUND" -eq 1 ]; then
     sleep 2
   done
   echo
-  echo "SSH port never opened. Last 30 lines of the console log:"
+  echo "sshd never answered. Last 30 lines of the console log:"
   tail -30 "$CONSOLE_LOG"
   exit 1
 fi
