@@ -20,6 +20,7 @@ Everything below came off a real QNX 8.0 target (QEMU, x86_64, SDP 8.0.0,
 | 23 tests that run the parsers over that real output | [`tests/fixtures.test.ts`](tests/fixtures.test.ts) |
 | A C program using QNX-only kernel calls, cross-compiled with `qcc` | [`target/inversion/`](target/inversion/) |
 | Scripts that install the SDP, build a target image, boot it and harvest the above | [`scripts/`](scripts/) |
+| A codelab that walks you from a Mac to a booted QNX 8.0 target and a live priority inversion | [`docs/codelab/`](docs/codelab/) |
 
 The project is also a record of being wrong about QNX in public: the parsers were
 first written from documented `pidin` shapes, and when real output arrived
