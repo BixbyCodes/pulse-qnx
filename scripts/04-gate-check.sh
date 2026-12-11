@@ -80,8 +80,12 @@ declare -a probes=(
   "env:pidin env"
   "timers:pidin timers"
   "irqs:pidin irq"
-  "hogs:hogs -n -%1 1 2"
-  "slog:sloginfo"
+  # QNX 8 rejected "hogs -n" with "Invalid option 'n'", so ask hogs what it takes
+  # and keep a one-shot sample alongside it.
+  "hogs_help:hogs -h 2>&1 | head -40"
+  "hogs:hogs -i 1 2>&1 | head -40"
+  # There is no sloginfo in QNX 8 - the tool is slog2info. The old name is QNX 6 era.
+  "slog:slog2info"
   "proc_dir:ls /proc"
   "pidin_help:pidin -h"
 )
@@ -115,7 +119,7 @@ running. Each file maps to a dashboard panel:
 | `mem.txt` | per-process memory |
 | `hogs.txt` | CPU usage over time |
 | `sysinfo.txt` | system/CPU summary panel |
-| `slog.txt` | system log stream |
+| `slog.txt` | system log stream (from `slog2info`, not `sloginfo`) |
 
 `channels.txt` + `fds.txt` together are the centrepiece: connections map to channels,
 which is how you reconstruct who is sending messages to whom.

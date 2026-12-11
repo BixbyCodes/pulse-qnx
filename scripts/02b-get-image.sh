@@ -42,10 +42,30 @@ if [ -n "$mk" ]; then
   workdir="$SDP_ROOT/qnx-vm"
   mkdir -p "$workdir"
   cd "$workdir"
+
+  # --secure-procfs=no is not optional for this project. With the default (yes),
+  # permissions on /proc/<pid> are restricted to processes holding XPROCESS_QUERY
+  # or XPROCESS_DEBUG, so `pidin` as qnxuser lists only its own processes - three
+  # of the twenty-two on the system. Pulse draws a map of who messages whom; it
+  # cannot do that through a keyhole.
+  mk_opts=(--type=qemu --secure-procfs=no)
+
+  # An identity file is what enables root SSH. Without one mkqnximage prints a
+  # notice and disables it; 'none' silences the notice.
+  if [ -f "$HOME/.ssh/id_ed25519.pub" ]; then
+    mk_opts+=(--ssh-ident="$HOME/.ssh/id_ed25519.pub")
+  else
+    mk_opts+=(--ssh-ident=none)
+  fi
+
+  # Anything passed to this script goes to mkqnximage, e.g. --ram=2G.
+  [ "$#" -gt 0 ] && mk_opts+=("$@")
+
   echo "Building a QEMU image in $workdir"
-  echo "(SSH is enabled so Pulse can connect; this takes a few minutes)"
+  echo "Options: ${mk_opts[*]}"
+  echo "(takes a few minutes)"
   echo
-  "$mk" --type=qemu --build
+  "$mk" "${mk_opts[@]}" --build
   echo
   echo "Built. Contents of $workdir/output:"
   ls -lh "$workdir/output" 2>/dev/null || ls -la "$workdir"
