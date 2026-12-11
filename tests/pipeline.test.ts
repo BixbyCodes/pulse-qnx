@@ -39,7 +39,7 @@ describe("mock source timeline", () => {
 
   it("phase 2: the demo punchline — prio 22 blocked on prio 4", async () => {
     const threads = parseThreadTable(await readAt(20));
-    const inversions = detectPriorityInversions(threads, new Map([["24583:1", 3200]]));
+    const inversions = detectPriorityInversions(threads, new Map([["24583:1", { ms: 3200, lowerBound: false }]]));
 
     expect(inversions).toHaveLength(1);
     expect(inversions[0]).toMatchObject({
@@ -54,7 +54,7 @@ describe("mock source timeline", () => {
   it("phase 2 raises a critical alert naming both processes", async () => {
     const threads = parseThreadTable(await readAt(20));
     const procs = groupIntoProcesses(threads);
-    const ages = new Map([["24583:1", 3200]]);
+    const ages = new Map([["24583:1", { ms: 3200, lowerBound: false }]]);
     const alerts = buildAlerts(threads, procs, detectPriorityInversions(threads, ages), ages);
 
     const inv = alerts.find((a) => a.kind === "priority-inversion");

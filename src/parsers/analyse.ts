@@ -54,7 +54,7 @@ export function deriveEdgesFromBlocking(threads: Thread[]): MessageEdge[] {
  */
 export function detectPriorityInversions(
   threads: Thread[],
-  stateAges: Map<string, number> = new Map(),
+  stateAges: Map<string, StateAge> = new Map(),
 ): PriorityInversion[] {
   const byPid = new Map<number, Thread[]>();
   for (const t of threads) {
@@ -83,7 +83,7 @@ export function detectPriorityInversions(
         holderPid: best.pid,
         holderTid: best.tid,
         holderPriority: best.priority,
-        durationMs: stateAges.get(`${t.pid}:${t.tid}`) ?? 0,
+        durationMs: stateAges.get(`${t.pid}:${t.tid}`)?.ms ?? 0,
       });
     }
   }
@@ -92,11 +92,23 @@ export function detectPriorityInversions(
 }
 
 /** Builds the alert list shown in the UI, worst first. */
+/**
+ * Blocking on one of these is an input wait, not a stall.
+ *
+ * A QNX character-device driver (devc-ser8250 for a serial console, devc-pty for
+ * a pseudo-terminal) holds a read request open until a character arrives. The
+ * client sits REPLY-blocked for as long as nobody types, which on an idle board
+ * is forever. The very first capture against a real target produced "ksh tid 1
+ * has been REPLY-blocked for 71.9s on devc-ser8250", which is an accurate
+ * sentence describing a shell at a prompt.
+ */
+const INPUT_WAIT_SERVER = /^devc-/;
+
 export function buildAlerts(
   threads: Thread[],
   processes: Process[],
   inversions: PriorityInversion[],
-  stateAges: Map<string, number>,
+  stateAges: Map<string, StateAge>,
 ): Alert[] {
   const alerts: Alert[] = [];
   const livePids = new Set(processes.map((p) => p.pid));
@@ -119,7 +131,8 @@ export function buildAlerts(
   }
 
   for (const t of threads) {
-    const age = stateAges.get(`${t.pid}:${t.tid}`) ?? 0;
+    const entry = stateAges.get(`${t.pid}:${t.tid}`);
+    const age = entry?.ms ?? 0;
 
     // A thread blocked on a server that no longer exists is wedged permanently.
     if (MESSAGING_BLOCKED.has(t.state) && t.blockedOnPid !== undefined && !livePids.has(t.blockedOnPid)) {
@@ -133,10 +146,25 @@ export function buildAlerts(
       continue;
     }
 
-    // RECEIVE is a server idling, which is healthy however long it lasts.
-    // REPLY/SEND/MUTEX are not.
-    const impatient = MESSAGING_BLOCKED.has(t.state) || t.state === "MUTEX" || t.state === "SEM";
-    if (impatient && age >= LONG_BLOCK_MS) {
+    // What counts as a block worth reporting.
+    //
+    // RECEIVE is a server idling: healthy however long it lasts. SEM is too -
+    // a worker pool parks its idle threads on a semaphore, so "SEM-blocked for
+    // 71.9s" describes a thread pool with nothing to do, and the first real
+    // capture raised two such alerts out of three. MUTEX stays: contention on a
+    // mutex for seconds is a genuine smell. REPLY and SEND stay, minus input
+    // waits on character devices.
+    const impatient = MESSAGING_BLOCKED.has(t.state) || t.state === "MUTEX";
+    const inputWait = t.blockedOnPid !== undefined
+      && INPUT_WAIT_SERVER.test(nameOf(t.blockedOnPid));
+
+    // Only alert on a block we watched begin. If the thread was already in this
+    // state when Pulse attached, `age` is time-since-we-connected, which says
+    // nothing about the thread and everything about us. Reporting it as a
+    // duration would be inventing evidence.
+    const witnessed = entry !== undefined && !entry.lowerBound;
+
+    if (impatient && witnessed && !inputWait && age >= LONG_BLOCK_MS) {
       alerts.push({
         id: `block:${t.pid}:${t.tid}`,
         severity: age >= LONG_BLOCK_MS * 5 ? "critical" : "warn",
@@ -187,11 +215,26 @@ export function shortenName(name: string): string {
  * Pulse's value is largely in duration: "REPLY-blocked" is normal, "REPLY-blocked
  * for 1.4 seconds" is a bug.
  */
-export class StateAgeTracker {
-  private since = new Map<string, { state: string; at: number }>();
+export interface StateAge {
+  /** Milliseconds in the current state, as far as we can tell. */
+  ms: number;
+  /**
+   * True when the thread was ALREADY in this state the first time we saw it.
+   *
+   * Then `ms` is only a lower bound - time since Pulse attached, not time since
+   * the thread blocked, which may have been hours earlier or a moment before we
+   * connected. The distinction decides whether a duration can be reported as
+   * fact and whether it can justify an alert: a shell that has been waiting for
+   * a keystroke since before we arrived is not a stall we discovered.
+   */
+  lowerBound: boolean;
+}
 
-  update(threads: Thread[], now = Date.now()): Map<string, number> {
-    const ages = new Map<string, number>();
+export class StateAgeTracker {
+  private since = new Map<string, { state: string; at: number; witnessed: boolean }>();
+
+  update(threads: Thread[], now = Date.now()): Map<string, StateAge> {
+    const ages = new Map<string, StateAge>();
     const live = new Set<string>();
 
     for (const t of threads) {
@@ -199,11 +242,16 @@ export class StateAgeTracker {
       live.add(key);
 
       const prev = this.since.get(key);
-      if (!prev || prev.state !== t.state) {
-        this.since.set(key, { state: t.state, at: now });
-        ages.set(key, 0);
+      if (!prev) {
+        // First sighting. The state began at some unknown earlier time.
+        this.since.set(key, { state: t.state, at: now, witnessed: false });
+        ages.set(key, { ms: 0, lowerBound: true });
+      } else if (prev.state !== t.state) {
+        // A transition we actually saw, so from here the duration is exact.
+        this.since.set(key, { state: t.state, at: now, witnessed: true });
+        ages.set(key, { ms: 0, lowerBound: false });
       } else {
-        ages.set(key, now - prev.at);
+        ages.set(key, { ms: now - prev.at, lowerBound: !prev.witnessed });
       }
     }
 

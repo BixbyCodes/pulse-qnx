@@ -27,10 +27,11 @@ export class Collector {
   private running = false;
 
   // Cached results of the slower commands, refreshed every `slowEvery` polls.
-  private cache = { system: {}, channels: [], connections: [], log: [] } as {
+  private cache = { system: {}, channels: [], connections: [], cpu: new Map(), log: [] } as {
     system: Snapshot["system"];
     channels: ReturnType<typeof parseChannels>;
     connections: Snapshot["connections"];
+    cpu: ReturnType<typeof parseHogs>;
     log: Snapshot["log"];
   };
 
@@ -68,33 +69,44 @@ export class Collector {
     this.tick++;
 
     // The thread table and CPU figures are what change fast.
-    const [threadText, hogsText] = await Promise.all([
-      this.source.run("pidin"),
-      // -i 2, not -n: QNX 8's hogs rejects -n ("Invalid option 'n'"), and one
-      // iteration cannot difference CPU time so every field comes back N/A.
-      this.source.run("hogs -i 2").catch(() => ""),
-    ]);
+    // Only the thread table is on the fast path. It is the only thing that has
+    // to be fresh for the UI to feel live, and it is cheap.
+    const threadText = await this.source.run("pidin");
 
     if (wantSlow) {
-      const [infoText, chText, fdsText, slogText] = await Promise.all([
+      const [infoText, chText, fdsText, hogsText, slogText] = await Promise.all([
         this.source.run("pidin info").catch(() => ""),
         this.source.run("pidin ch").catch(() => ""),
         this.source.run("pidin fds").catch(() => ""),
+        // `hogs -i 2` samples twice and differences them, so it CANNOT return in
+        // less than its sampling interval - seconds, in practice. Running it every
+        // poll put a hard floor of several seconds under the whole loop and made a
+        // 500ms dashboard refresh roughly every six. CPU share also changes slowly
+        // enough that a stale one is no loss.
+        //
+        // -i 2, not -n: QNX 8's hogs rejects -n ("Invalid option 'n'"), and a
+        // single iteration has nothing to difference so reports N/A throughout.
+        this.source.run("hogs -i 2").catch(() => ""),
         // slog2info. There is no sloginfo on QNX 8; that name is QNX 6 era.
         this.source.run("slog2info").catch(() => ""),
       ]);
       this.cache.system = parseSystemInfo(infoText);
       this.cache.channels = parseChannels(chText);
       this.cache.connections = parseConnections(fdsText);
+      this.cache.cpu = parseHogs(hogsText);
       this.cache.log = parseSlog(slogText);
     }
 
     const threads = parseThreadTable(threadText);
-    const cpu = parseHogs(hogsText);
+    const cpu = this.cache.cpu;
     const now = Date.now();
 
     const stateAges = this.ages.update(threads, now);
-    for (const t of threads) t.stateAgeMs = stateAges.get(`${t.pid}:${t.tid}`) ?? 0;
+    for (const t of threads) {
+      const age = stateAges.get(`${t.pid}:${t.tid}`);
+      t.stateAgeMs = age?.ms ?? 0;
+      if (age?.lowerBound) t.stateAgeIsLowerBound = true;
+    }
 
     const processes = groupIntoProcesses(threads);
     for (const p of processes) {

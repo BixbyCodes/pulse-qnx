@@ -40,6 +40,12 @@ export interface Thread {
   blockedOnSync?: string;
   /** ms this thread has held its current state. Computed by the collector across polls. */
   stateAgeMs?: number;
+  /**
+   * True when the thread was already in this state at the first poll, so
+   * stateAgeMs is time-since-Pulse-attached: a lower bound, not the real age.
+   * The UI renders these with a "≥".
+   */
+  stateAgeIsLowerBound?: boolean;
 }
 
 export interface Channel {

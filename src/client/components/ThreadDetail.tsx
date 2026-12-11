@@ -54,7 +54,10 @@ export function ThreadDetail({
           .sort((a, b) => b.priority - a.priority)
           .map((t) => {
             const age = t.stateAgeMs ?? 0;
-            const stuck = IMPATIENT.has(t.state) && age >= LONG_BLOCK_MS;
+            // An age measured from our first poll is a lower bound on an unknown
+            // duration, so it is shown with a ≥ and cannot mark a thread stuck.
+            const approx = t.stateAgeIsLowerBound === true;
+            const stuck = IMPATIENT.has(t.state) && !approx && age >= LONG_BLOCK_MS;
             const colour = STATE_COLOUR[t.state] ?? "#52525b";
 
             return (
@@ -86,7 +89,7 @@ export function ThreadDetail({
                     </button>
                   )}
                   <span className={`ml-auto ${stuck ? "text-red-400" : "text-text-faint"}`}>
-                    {fmtDuration(age)}
+                    {approx ? "\u2265" : ""}{fmtDuration(age)}
                   </span>
                 </div>
 

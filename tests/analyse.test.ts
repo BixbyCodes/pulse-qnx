@@ -13,6 +13,14 @@ const t = (
   ...(blockedOnPid !== undefined ? { blockedOnPid } : {}),
 });
 
+/**
+ * A witnessed state age: Pulse saw the transition, so the duration is fact.
+ * Most assertions want this, because an unwitnessed age cannot raise an alert.
+ */
+const age = (ms: number) => ({ ms, lowerBound: false });
+/** An age measured from the first poll: a lower bound on an unknown duration. */
+const ageAtAttach = (ms: number) => ({ ms, lowerBound: true });
+
 describe("deriveEdgesFromBlocking", () => {
   it("makes an edge for each REPLY/SEND-blocked thread", () => {
     const edges = deriveEdgesFromBlocking([
@@ -73,7 +81,7 @@ describe("detectPriorityInversions", () => {
   });
 
   it("reports how long the inversion has lasted", () => {
-    const ages = new Map([["100:1", 2500]]);
+    const ages = new Map([["100:1", age(2500)]]);
     const inv = detectPriorityInversions([
       t(100, 1, "app", 20, "REPLY", 200),
       t(200, 1, "server", 5, "RECEIVE", 1),
@@ -85,7 +93,7 @@ describe("detectPriorityInversions", () => {
 describe("buildAlerts", () => {
   it("flags a thread blocked on a server that has died", () => {
     const threads = [t(100, 1, "orphan", 10, "REPLY", 999)];
-    const alerts = buildAlerts(threads, groupIntoProcesses(threads), [], new Map([["100:1", 5000]]));
+    const alerts = buildAlerts(threads, groupIntoProcesses(threads), [], new Map([["100:1", age(5000)]]));
     expect(alerts.map((a) => a.kind)).toContain("dead-server");
     expect(alerts[0]!.severity).toBe("critical");
   });
@@ -95,16 +103,48 @@ describe("buildAlerts", () => {
       t(100, 1, "client", 10, "REPLY", 200),
       t(200, 1, "server", 10, "RECEIVE", 1),
     ];
-    const ages = new Map([["100:1", 3000], ["200:1", 900_000]]);
+    const ages = new Map([["100:1", age(3000)], ["200:1", age(900_000)]]);
     const alerts = buildAlerts(threads, groupIntoProcesses(threads), [], ages);
 
     expect(alerts.some((a) => a.pid === 100 && a.kind === "long-block")).toBe(true);
     expect(alerts.some((a) => a.pid === 200)).toBe(false);
   });
 
+  it("will not report a block it did not watch begin", () => {
+    // A thread already blocked at the first poll. Its age is time since Pulse
+    // attached, which is a fact about Pulse, not about the thread. On the first
+    // real target this rule is what silenced "io-sock tid 3 has been SEM-blocked
+    // for 71.9s" - an idle worker pool - and the shell at its prompt.
+    const threads = [t(100, 1, "client", 10, "REPLY", 200), t(200, 1, "s", 10, "RECEIVE", 1)];
+    const alerts = buildAlerts(
+      threads, groupIntoProcesses(threads), [], new Map([["100:1", ageAtAttach(90_000)]]),
+    );
+    expect(alerts.filter((a) => a.kind === "long-block")).toEqual([]);
+  });
+
+  it("treats a wait on a character-device driver as input, not a stall", () => {
+    // ksh REPLY-blocked on devc-ser8250 is a shell waiting for a keystroke.
+    const threads = [
+      t(57351, 1, "proc/boot/ksh", 10, "REPLY", 49157),
+      t(49157, 1, "proc/boot/devc-ser8250", 10, "RECEIVE", 1),
+    ];
+    const alerts = buildAlerts(
+      threads, groupIntoProcesses(threads), [], new Map([["57351:1", age(90_000)]]),
+    );
+    expect(alerts.filter((a) => a.kind === "long-block")).toEqual([]);
+  });
+
+  it("does not treat an idle thread pool parked on a semaphore as a problem", () => {
+    const threads = [t(163853, 3, "system/bin/io-sock", 21, "SEM")];
+    const alerts = buildAlerts(
+      threads, groupIntoProcesses(threads), [], new Map([["163853:3", age(90_000)]]),
+    );
+    expect(alerts).toEqual([]);
+  });
+
   it("stays quiet for brief blocks", () => {
     const threads = [t(100, 1, "client", 10, "REPLY", 200), t(200, 1, "s", 10, "RECEIVE", 1)];
-    const alerts = buildAlerts(threads, groupIntoProcesses(threads), [], new Map([["100:1", 50]]));
+    const alerts = buildAlerts(threads, groupIntoProcesses(threads), [], new Map([["100:1", age(50)]]));
     expect(alerts).toEqual([]);
   });
 
@@ -114,7 +154,7 @@ describe("buildAlerts", () => {
       t(200, 1, "b", 10, "MUTEX"),        // long block  -> warn
       t(300, 1, "c", 10, "RECEIVE", 1),
     ];
-    const ages = new Map([["100:1", 2000], ["200:1", 1500]]);
+    const ages = new Map([["100:1", age(2000)], ["200:1", age(1500)]]);
     const alerts = buildAlerts(threads, groupIntoProcesses(threads), [], ages);
     expect(alerts[0]!.severity).toBe("critical");
   });
@@ -144,15 +184,30 @@ describe("StateAgeTracker", () => {
     const tr = new StateAgeTracker();
     const threads = [t(100, 1, "a", 10, "REPLY", 200)];
 
-    expect(tr.update(threads, 1000).get("100:1")).toBe(0);
-    expect(tr.update(threads, 3500).get("100:1")).toBe(2500);
+    expect(tr.update(threads, 1000).get("100:1")).toEqual({ ms: 0, lowerBound: true });
+    expect(tr.update(threads, 3500).get("100:1")).toEqual({ ms: 2500, lowerBound: true });
   });
 
-  it("resets the clock when the state changes", () => {
+  it("marks a state it found in progress as a lower bound, forever", () => {
+    // We cannot know when a thread blocked before we attached, and no amount of
+    // further watching turns a guess into a measurement. It stays a lower bound
+    // until the thread changes state in front of us.
+    const tr = new StateAgeTracker();
+    const threads = [t(100, 1, "a", 10, "REPLY", 200)];
+    tr.update(threads, 1000);
+    expect(tr.update(threads, 600_000).get("100:1")!.lowerBound).toBe(true);
+  });
+
+  it("resets the clock when the state changes, and the age becomes exact", () => {
     const tr = new StateAgeTracker();
     tr.update([t(100, 1, "a", 10, "REPLY", 200)], 1000);
     tr.update([t(100, 1, "a", 10, "REPLY", 200)], 5000);
-    expect(tr.update([t(100, 1, "a", 10, "RUNNING")], 6000).get("100:1")).toBe(0);
+
+    // A transition we watched: from here the duration is measured, not inferred.
+    expect(tr.update([t(100, 1, "a", 10, "RUNNING")], 6000).get("100:1"))
+      .toEqual({ ms: 0, lowerBound: false });
+    expect(tr.update([t(100, 1, "a", 10, "RUNNING")], 8000).get("100:1"))
+      .toEqual({ ms: 2000, lowerBound: false });
   });
 
   it("forgets threads that have exited", () => {
