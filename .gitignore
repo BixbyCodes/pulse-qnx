@@ -10,3 +10,6 @@ dist/
 licence.txt
 qnx-credentials*
 options_file
+
+# cross-compiled target binaries
+target/inversion/build/
