@@ -12,8 +12,11 @@ PORT="${QNX_PORT:-2222}"
 USER_="${QNX_USER:-qnxuser}"
 OUT="${1:-fixtures}"
 
-ssh_opts=(-p "$PORT" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null
-          -o LogLevel=ERROR -o ConnectTimeout=10)
+# base_opts carries no -i. ssh-copy-id takes its own -i for the PUBLIC key and
+# rejects a second one, so the two option sets have to stay separate.
+base_opts=(-p "$PORT" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null
+           -o LogLevel=ERROR -o ConnectTimeout=10)
+ssh_opts=("${base_opts[@]}")
 
 echo "== QNX gate check =="
 echo "Target: $USER_@$HOST:$PORT"
@@ -35,7 +38,7 @@ if ! ssh -o BatchMode=yes "${ssh_opts[@]}" "$USER_@$HOST" true 2>/dev/null; then
   echo
   # Do NOT redirect this: ssh-copy-id's password prompt is the only sign it is
   # waiting for you, and a swallowed prompt looks exactly like a hung script.
-  ssh-copy-id -i "$KEY.pub" "${ssh_opts[@]}" "$USER_@$HOST" || true
+  ssh-copy-id -i "$KEY.pub" "${base_opts[@]}" "$USER_@$HOST" || true
   echo
 fi
 ssh_opts+=(-o BatchMode=yes)
