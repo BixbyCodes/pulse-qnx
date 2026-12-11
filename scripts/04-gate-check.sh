@@ -31,8 +31,11 @@ ssh_opts+=(-i "$KEY")
 
 if ! ssh -o BatchMode=yes "${ssh_opts[@]}" "$USER_@$HOST" true 2>/dev/null; then
   echo "Installing your public key on the target."
-  echo "You will be asked for qnxuser's password ONCE. It is: qnxuser"
-  ssh-copy-id -i "$KEY.pub" "${ssh_opts[@]}" "$USER_@$HOST" >/dev/null 2>&1 || true
+  echo "Type the password when asked. It is: qnxuser  (nothing appears as you type)"
+  echo
+  # Do NOT redirect this: ssh-copy-id's password prompt is the only sign it is
+  # waiting for you, and a swallowed prompt looks exactly like a hung script.
+  ssh-copy-id -i "$KEY.pub" "${ssh_opts[@]}" "$USER_@$HOST" || true
   echo
 fi
 ssh_opts+=(-o BatchMode=yes)
