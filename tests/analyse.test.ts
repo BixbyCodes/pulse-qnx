@@ -7,10 +7,10 @@ import type { Thread } from "../src/shared/types.js";
 
 const t = (
   pid: number, tid: number, name: string, priority: number,
-  state: Thread["state"], blockedOn?: number,
+  state: Thread["state"], blockedOnPid?: number,
 ): Thread => ({
   pid, tid, name, priority, policy: "ROUND_ROBIN", state,
-  ...(blockedOn !== undefined ? { blockedOn } : {}),
+  ...(blockedOnPid !== undefined ? { blockedOnPid } : {}),
 });
 
 describe("deriveEdgesFromBlocking", () => {

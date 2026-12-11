@@ -77,12 +77,12 @@ export function ThreadDetail({
                 <div className="flex items-center gap-3 mt-1 text-[10px] text-text-dim">
                   <span>prio <span className="text-text">{t.priority}</span></span>
                   <span>{POLICY_LABEL[t.policy]}</span>
-                  {t.blockedOn !== undefined && IMPATIENT.has(t.state) && (
+                  {t.blockedOnPid !== undefined && IMPATIENT.has(t.state) && (
                     <button
-                      onClick={() => onSelect(t.blockedOn!)}
+                      onClick={() => onSelect(t.blockedOnPid!)}
                       className="text-state-reply hover:underline"
                     >
-                      → waiting on {nameOf(t.blockedOn)}
+                      → waiting on {nameOf(t.blockedOnPid)}
                     </button>
                   )}
                   <span className={`ml-auto ${stuck ? "text-red-400" : "text-text-faint"}`}>

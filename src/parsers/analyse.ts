@@ -10,7 +10,7 @@ import type {
   Alert, MessageEdge, PriorityInversion, Process, Thread,
 } from "../shared/types.js";
 
-/** States in which `blockedOn` names a *process* we are talking to. */
+/** States in which the Blocked column names a *process* we are talking to. */
 const MESSAGING_BLOCKED = new Set<Thread["state"]>(["REPLY", "SEND"]);
 
 /** How long a block has to persist before we call it a problem. */
@@ -29,11 +29,11 @@ export function deriveEdgesFromBlocking(threads: Thread[]): MessageEdge[] {
 
   for (const t of threads) {
     if (!MESSAGING_BLOCKED.has(t.state)) continue;
-    if (t.blockedOn === undefined || t.blockedOn === t.pid) continue;
+    if (t.blockedOnPid === undefined || t.blockedOnPid === t.pid) continue;
 
-    const key = `${t.pid}->${t.blockedOn}`;
+    const key = `${t.pid}->${t.blockedOnPid}`;
     if (!seen.has(key)) {
-      seen.set(key, { fromPid: t.pid, toPid: t.blockedOn, toChid: 1 });
+      seen.set(key, { fromPid: t.pid, toPid: t.blockedOnPid, toChid: 1 });
     }
   }
 
@@ -66,9 +66,9 @@ export function detectPriorityInversions(
 
   for (const t of threads) {
     if (!MESSAGING_BLOCKED.has(t.state)) continue;
-    if (t.blockedOn === undefined) continue;
+    if (t.blockedOnPid === undefined) continue;
 
-    const serverThreads = byPid.get(t.blockedOn);
+    const serverThreads = byPid.get(t.blockedOnPid);
     if (!serverThreads || serverThreads.length === 0) continue;
 
     // The best the server can currently do for us.
@@ -122,12 +122,12 @@ export function buildAlerts(
     const age = stateAges.get(`${t.pid}:${t.tid}`) ?? 0;
 
     // A thread blocked on a server that no longer exists is wedged permanently.
-    if (MESSAGING_BLOCKED.has(t.state) && t.blockedOn !== undefined && !livePids.has(t.blockedOn)) {
+    if (MESSAGING_BLOCKED.has(t.state) && t.blockedOnPid !== undefined && !livePids.has(t.blockedOnPid)) {
       alerts.push({
         id: `dead:${t.pid}:${t.tid}`,
         severity: "critical",
         kind: "dead-server",
-        message: `${nameOf(t.pid)} is ${t.state}-blocked on pid ${t.blockedOn}, which is gone`,
+        message: `${nameOf(t.pid)} is ${t.state}-blocked on pid ${t.blockedOnPid}, which is gone`,
         pid: t.pid, tid: t.tid, sinceMs: age,
       });
       continue;
@@ -144,7 +144,7 @@ export function buildAlerts(
         message:
           `${nameOf(t.pid)} tid ${t.tid} has been ${t.state}-blocked for ` +
           `${(age / 1000).toFixed(1)}s` +
-          (t.blockedOn !== undefined ? ` on ${nameOf(t.blockedOn)}` : ""),
+          (t.blockedOnPid !== undefined ? ` on ${nameOf(t.blockedOnPid)}` : ""),
         pid: t.pid, tid: t.tid, sinceMs: age,
       });
     }

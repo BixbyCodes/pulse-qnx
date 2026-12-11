@@ -5,7 +5,7 @@ import {
   EdgeRateTracker, groupIntoProcesses, StateAgeTracker,
 } from "../parsers/analyse.js";
 import {
-  parseChannels, parseHogs, parseSlog, parseSystemInfo, parseThreadTable,
+  parseChannels, parseConnections, parseHogs, parseSlog, parseSystemInfo, parseThreadTable,
 } from "../parsers/pidin.js";
 import type { Snapshot } from "../shared/types.js";
 import type { QnxSource } from "./source.js";
@@ -27,9 +27,10 @@ export class Collector {
   private running = false;
 
   // Cached results of the slower commands, refreshed every `slowEvery` polls.
-  private cache = { system: {}, channels: [], log: [] } as {
+  private cache = { system: {}, channels: [], connections: [], log: [] } as {
     system: Snapshot["system"];
     channels: ReturnType<typeof parseChannels>;
+    connections: Snapshot["connections"];
     log: Snapshot["log"];
   };
 
@@ -69,17 +70,22 @@ export class Collector {
     // The thread table and CPU figures are what change fast.
     const [threadText, hogsText] = await Promise.all([
       this.source.run("pidin"),
-      this.source.run("hogs -n -%1 1 2").catch(() => ""),
+      // -i 2, not -n: QNX 8's hogs rejects -n ("Invalid option 'n'"), and one
+      // iteration cannot difference CPU time so every field comes back N/A.
+      this.source.run("hogs -i 2").catch(() => ""),
     ]);
 
     if (wantSlow) {
-      const [infoText, chText, slogText] = await Promise.all([
+      const [infoText, chText, fdsText, slogText] = await Promise.all([
         this.source.run("pidin info").catch(() => ""),
         this.source.run("pidin ch").catch(() => ""),
-        this.source.run("sloginfo").catch(() => ""),
+        this.source.run("pidin fds").catch(() => ""),
+        // slog2info. There is no sloginfo on QNX 8; that name is QNX 6 era.
+        this.source.run("slog2info").catch(() => ""),
       ]);
       this.cache.system = parseSystemInfo(infoText);
       this.cache.channels = parseChannels(chText);
+      this.cache.connections = parseConnections(fdsText);
       this.cache.log = parseSlog(slogText);
     }
 
@@ -92,8 +98,11 @@ export class Collector {
 
     const processes = groupIntoProcesses(threads);
     for (const p of processes) {
-      const pct = cpu.get(p.pid);
-      if (pct !== undefined) p.cpuPercent = pct;
+      const usage = cpu.get(p.pid);
+      if (usage) {
+        p.cpuPercent = usage.cpuPercent;
+        if (usage.memBytes !== undefined) p.memBytes = usage.memBytes;
+      }
       p.channels = this.cache.channels.filter((c) => c.pid === p.pid);
     }
 
@@ -105,7 +114,7 @@ export class Collector {
       ts: now,
       system: this.cache.system,
       processes,
-      connections: [],
+      connections: this.cache.connections,
       edges,
       inversions,
       alerts,

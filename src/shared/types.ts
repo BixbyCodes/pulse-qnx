@@ -26,10 +26,18 @@ export interface Thread {
   policy: SchedPolicy;
   state: ThreadState;
   /**
-   * What this thread is blocked on. For REPLY/SEND states this is the pid of the
-   * server; for MUTEX/SEM it is a sync object id. Undefined when not blocked.
+   * pidin prints one "Blocked" column whose meaning depends entirely on STATE, so
+   * it is split into three fields here rather than one ambiguous number. Reading
+   * the column as a pid regardless - the obvious mistake - turns every idle server
+   * into an edge pointing at pid 1, 2 or 3, because a RECEIVE-blocked thread shows
+   * its channel id there and channel ids start at 1.
    */
-  blockedOn?: number;
+  /** REPLY or SEND only: pid of the server this thread is waiting on. */
+  blockedOnPid?: number;
+  /** RECEIVE only: the channel id being received on. A chid, never a pid. */
+  receiveChid?: number;
+  /** MUTEX, SEM, CONDVAR: the sync object's address, exactly as printed. */
+  blockedOnSync?: string;
   /** ms this thread has held its current state. Computed by the collector across polls. */
   stateAgeMs?: number;
 }
@@ -38,6 +46,11 @@ export interface Channel {
   pid: number;
   chid: number;
   flags?: string;
+  /** Queue depths from `pidin ch`. ReplyQ > 0 means clients are waiting right now. */
+  pulseQ?: number;
+  sendQ?: number;
+  receiveQ?: number;
+  replyQ?: number;
 }
 
 /** A client-side connection (coid) pointing at some server's channel. */
@@ -46,6 +59,10 @@ export interface Connection {
   coid: number;
   targetPid: number;
   targetChid: number;
+  /** The resource behind it, when pidin names one, e.g. "/dev/slog2/stdout/". */
+  path?: string;
+  /** A side-channel connection: pidin suffixes the fd with "s". */
+  sideChannel?: boolean;
 }
 
 export interface Process {
@@ -77,6 +94,16 @@ export interface SystemInfo {
   uptimeSec?: number;
   freeMemBytes?: number;
   totalMemBytes?: number;
+  processCount?: number;
+  threadCount?: number;
+  /** As printed by `pidin info`, e.g. "Dec 11 03:00:30 UTC 2026". */
+  bootTime?: string;
+}
+
+/** Per-process resource usage from `hogs`. */
+export interface HogsEntry {
+  cpuPercent: number;
+  memBytes?: number;
 }
 
 /**
