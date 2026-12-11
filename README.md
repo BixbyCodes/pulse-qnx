@@ -39,7 +39,7 @@ With `scripts/03-boot-qnx.sh` running from the repo root:
 
 ```bash
 PULSE_TARGET_HOST=127.0.0.1 PULSE_TARGET_PORT=2222 \
-PULSE_TARGET_USER=qnxuser PULSE_TARGET_PASS=qnxuser npm run dev
+PULSE_TARGET_USER=root npm run dev
 ```
 
 | Env | Default | |
@@ -47,8 +47,8 @@ PULSE_TARGET_USER=qnxuser PULSE_TARGET_PASS=qnxuser npm run dev
 | `PULSE_MOCK` | — | `1` to run with no target |
 | `PULSE_TARGET_HOST` | `127.0.0.1` | target host |
 | `PULSE_TARGET_PORT` | `2222` | QEMU forwards 2222 → 22 |
-| `PULSE_TARGET_USER` | `qnxuser` | |
-| `PULSE_TARGET_PASS` | `qnxuser` | or set `PULSE_TARGET_KEY=/path/to/key` |
+| `PULSE_TARGET_USER` | `root` | needed: `pidin` as a normal user sees only its own processes |
+| `PULSE_TARGET_KEY` | `~/.ssh/id_ed25519` | root logs in by key; `PULSE_TARGET_PASS` overrides |
 
 Not `QNX_HOST`: the SDP's `qnxsdp-env.sh` already uses that name for the host
 toolchain directory.

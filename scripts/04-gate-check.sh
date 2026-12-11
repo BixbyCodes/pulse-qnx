@@ -12,7 +12,9 @@ set -euo pipefail
 # the compiler - would have this script try to SSH to /path/to/host/linux/x86_64.
 HOST="${PULSE_TARGET_HOST:-127.0.0.1}"
 PORT="${PULSE_TARGET_PORT:-2222}"
-USER_="${PULSE_TARGET_USER:-qnxuser}"
+# root, not qnxuser. pidin silently skips any /proc/<pid> it cannot open, so an
+# unprivileged user sees only its own processes - 3 of 27 - with no error at all.
+USER_="${PULSE_TARGET_USER:-root}"
 OUT="${1:-fixtures}"
 
 # base_opts carries no -i. ssh-copy-id takes its own -i for the PUBLIC key and
@@ -36,8 +38,8 @@ fi
 ssh_opts+=(-i "$KEY")
 
 if ! ssh -o BatchMode=yes "${ssh_opts[@]}" "$USER_@$HOST" true 2>/dev/null; then
-  echo "Installing your public key on the target."
-  echo "Type the password when asked. It is: qnxuser  (nothing appears as you type)"
+  echo "Installing your public key on the target for $USER_."
+  echo "If asked for a password, qnxuser's is: qnxuser  (nothing appears as you type)"
   echo
   # Do NOT redirect this: ssh-copy-id's password prompt is the only sign it is
   # waiting for you, and a swallowed prompt looks exactly like a hung script.
@@ -86,7 +88,8 @@ declare -a probes=(
   # QNX 8 rejected "hogs -n" with "Invalid option 'n'", so ask hogs what it takes
   # and keep a one-shot sample alongside it.
   "hogs_help:hogs -h 2>&1 | head -40"
-  "hogs:hogs -i 1 2>&1 | head -40"
+  # One iteration reports MSEC as N/A: CPU time needs two samples to difference.
+  "hogs:hogs -i 2 2>&1 | head -40"
   # There is no sloginfo in QNX 8 - the tool is slog2info. The old name is QNX 6 era.
   "slog:slog2info"
   "proc_dir:ls /proc"

@@ -8,20 +8,28 @@
  *   PULSE_MOCK=1          run without a target, with a scripted priority inversion
  *   PULSE_TARGET_HOST=127.0.0.1  target host
  *   PULSE_TARGET_PORT=2222       target SSH port (QEMU forwards 2222 -> 22)
- *   PULSE_TARGET_USER=qnxuser    target user
- *   PULSE_TARGET_PASS=qnxuser    target password
+ *   PULSE_TARGET_USER=root       target user
+ *   PULSE_TARGET_PASS=...        target password
  *   PULSE_TARGET_KEY=/path/to/id_ed25519   private key, used instead of a password
+ *   PULSE_PORT=7070       WebSocket port
+ *   PULSE_INTERVAL=500    poll period in ms
+ *
+ * Why root. `pidin` reads /proc/<pid> per process and silently skips the ones it
+ * cannot open, so an unprivileged user gets a process table containing only its own
+ * processes - three, on a stock mkqnximage target, out of twenty-seven. No error, no
+ * warning, just a nearly empty system map. Setting --secure-procfs=no at image build
+ * time is not sufficient; ordinary ownership still applies.
  *
  * Deliberately not QNX_HOST or QNX_TARGET. Those belong to the SDP: qnxsdp-env.sh
  * sets QNX_HOST to the host toolchain directory, so reading it as a hostname breaks
  * for every developer who has sourced the SDP environment - i.e. anyone compiling
  * anything. QNX_USER / QNX_PASS / QNX_KEY are still honoured as fallbacks, since the
  * SDP does not define those.
- *   PULSE_PORT=7070       WebSocket port
- *   PULSE_INTERVAL=500    poll period in ms
  */
 
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { join } from "node:path";
 import { WebSocketServer, type WebSocket } from "ws";
 import { Collector } from "./collector.js";
 import { MockSource, SshSource, type QnxSource } from "./source.js";
@@ -33,14 +41,20 @@ const MOCK = process.env.PULSE_MOCK === "1";
 function makeSource(): QnxSource {
   if (MOCK) return new MockSource();
 
-  const key = process.env.PULSE_TARGET_KEY ?? process.env.QNX_KEY;
+  // Root logs in by key - mkqnximage installs the public key given to --ssh-ident
+  // and sets no root password - so fall back to the usual key before a password.
+  const explicitKey = process.env.PULSE_TARGET_KEY ?? process.env.QNX_KEY;
+  const defaultKey = join(homedir(), ".ssh", "id_ed25519");
+  const key = explicitKey ?? (existsSync(defaultKey) ? defaultKey : undefined);
+  const password = process.env.PULSE_TARGET_PASS ?? process.env.QNX_PASS;
+
   return new SshSource({
     host: process.env.PULSE_TARGET_HOST ?? "127.0.0.1",
     port: Number(process.env.PULSE_TARGET_PORT ?? 2222),
-    username: process.env.PULSE_TARGET_USER ?? process.env.QNX_USER ?? "qnxuser",
-    ...(key
+    username: process.env.PULSE_TARGET_USER ?? process.env.QNX_USER ?? "root",
+    ...(key && !password
       ? { privateKey: readFileSync(key) }
-      : { password: process.env.PULSE_TARGET_PASS ?? process.env.QNX_PASS ?? "qnxuser" }),
+      : { password: password ?? "qnxuser" }),
   });
 }
 
