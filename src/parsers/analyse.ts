@@ -112,6 +112,11 @@ export function buildAlerts(
 ): Alert[] {
   const alerts: Alert[] = [];
   const livePids = new Set(processes.map((p) => p.pid));
+  // Threads already explained by an inversion alert. A priority inversion IS a
+  // long block, so reporting both says the same thing twice and makes a
+  // three-process demo look like a system with three separate faults. The
+  // inversion is strictly more informative, so it wins and the duplicate goes.
+  const explained = new Set(inversions.map((i) => `${i.blockedPid}:${i.blockedTid}`));
   const nameOf = (pid: number) =>
     processes.find((p) => p.pid === pid)?.shortName ?? `pid ${pid}`;
 
@@ -163,6 +168,8 @@ export function buildAlerts(
     // nothing about the thread and everything about us. Reporting it as a
     // duration would be inventing evidence.
     const witnessed = entry !== undefined && !entry.lowerBound;
+
+    if (explained.has(`${t.pid}:${t.tid}`)) continue;
 
     if (impatient && witnessed && !inputWait && age >= LONG_BLOCK_MS) {
       alerts.push({

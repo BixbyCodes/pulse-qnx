@@ -217,3 +217,54 @@ describe("StateAgeTracker", () => {
     expect(ages.has("100:1")).toBe(false);
   });
 });
+
+/**
+ * One fault, one alert.
+ *
+ * The first screenshot of the finished UI showed three alerts for what is really
+ * two problems: `critical-ctl` got a PRIORITY INVERSION and a LONG BLOCK for the
+ * same wait. A priority inversion is a long block, so saying both is saying the
+ * same thing twice, and a three-process demo read as a system falling apart.
+ */
+describe("buildAlerts does not report the same wait twice", () => {
+  const threads = [
+    t(24583, 1, "critical-ctl", 22, "REPLY", 20490),
+    t(20490, 1, "log-writer", 4, "RUNNING"),
+  ];
+  const processes = groupIntoProcesses(threads);
+  const ages = new Map([["24583:1", age(9_000)], ["20490:1", age(9_000)]]);
+
+  it("raises exactly one alert for an inverted thread", () => {
+    const inversions = detectPriorityInversions(threads);
+    expect(inversions).toHaveLength(1);
+
+    const alerts = buildAlerts(threads, processes, inversions, ages);
+    const mine = alerts.filter((a) => a.pid === 24583);
+    expect(mine).toHaveLength(1);
+    expect(mine[0]?.kind).toBe("priority-inversion");
+  });
+
+  it("keeps the long block when there is no inversion to explain it", () => {
+    // Same wait, but the server outranks the client: slow, not inverted.
+    const slow = [
+      t(24583, 1, "critical-ctl", 4, "REPLY", 20490),
+      t(20490, 1, "log-writer", 22, "RUNNING"),
+    ];
+    const alerts = buildAlerts(
+      slow, groupIntoProcesses(slow), detectPriorityInversions(slow), ages,
+    );
+    const mine = alerts.filter((a) => a.pid === 24583);
+    expect(mine).toHaveLength(1);
+    expect(mine[0]?.kind).toBe("long-block");
+  });
+
+  it("still reports a dead server even when the thread is inverted", () => {
+    // The server is gone, so there is no inversion to find, and the wedge must
+    // not be swallowed by the suppression rule.
+    const orphan = [t(24583, 1, "critical-ctl", 22, "REPLY", 99999)];
+    const alerts = buildAlerts(
+      orphan, groupIntoProcesses(orphan), [], new Map([["24583:1", age(9_000)]]),
+    );
+    expect(alerts.map((a) => a.kind)).toContain("dead-server");
+  });
+});

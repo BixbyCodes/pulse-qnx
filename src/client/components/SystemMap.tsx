@@ -44,6 +44,16 @@ interface Node extends SimulationNodeDatum {
   hidden: boolean;
 }
 
+/**
+ * States whose duration is worth printing under a node.
+ *
+ * Deliberately the same set the alerting logic treats as impatient. RECEIVE and
+ * SEM are excluded: a server parked in RECEIVE and a worker parked on a
+ * semaphore are both idle systems behaving correctly, and putting a growing
+ * amber timer on them makes a healthy board look like it is failing.
+ */
+const AGE_WORTH_SHOWING = new Set<string>(["REPLY", "SEND", "MUTEX"]);
+
 interface Link extends SimulationLinkDatum<Node> {
   from: number;
   to: number;
@@ -153,7 +163,13 @@ export function SystemMap({
     // waiting on anything - i.e. it has no edge in this snapshot.
     const busy = new Set<number>();
     for (const l of linksRef.current) { busy.add(l.from); busy.add(l.to); }
-    for (const n of nodes) n.quiet = !busy.has(n.pid);
+    // The tray exists to keep quiet processes out of the graph's way. When no
+    // process has an edge there is no graph to protect, so nothing goes in the
+    // tray and the whole panel lays out normally - otherwise a healthy system
+    // renders as one thin row of dots in a large empty box, which reads as a
+    // broken view rather than as "nothing is blocked".
+    const anyBusy = busy.size > 0;
+    for (const n of nodes) n.quiet = anyBusy && !busy.has(n.pid);
 
     const linked = nodes.filter((n) => !n.quiet);
     // Sorted by pid so a node keeps its tray slot between snapshots instead of
@@ -229,6 +245,19 @@ export function SystemMap({
   const hiddenCount = nodes.filter((n) => n.hidden).length;
   const dividerY = graphHRef.current;
 
+  // Zoom-to-fit for the force layout. The tray is already in screen coordinates
+  // and must not be touched by it.
+  const fit = fitToPanel(
+    nodes
+      .filter((n) => !n.quiet && n.x != null && n.y != null)
+      .map((n) => ({ x: n.x!, y: n.y!, radius: n.radius })),
+    size.w,
+    dividerY || size.h,
+  );
+  /** Simulation coordinates -> screen coordinates. */
+  const px = (n: Node) => (n.x ?? 0) * fit.k + fit.dx;
+  const py = (n: Node) => (n.y ?? 0) * fit.k + fit.dy;
+
   return (
     <div ref={wrap} className="relative w-full h-full">
       <svg width={size.w} height={size.h} className="block">
@@ -262,16 +291,21 @@ export function SystemMap({
           {links.map((l) => {
             const s = l.source as Node, t = l.target as Node;
             if (s.x == null || s.y == null || t.x == null || t.y == null) return null;
+            const sx = px(s), sy = py(s), tx = px(t), ty = py(t);
             // Stop the line at the node's edge so the arrowhead is visible.
-            const dx = t.x - s.x, dy = t.y - s.y;
+            const dx = tx - sx, dy = ty - sy;
             const len = Math.hypot(dx, dy) || 1;
-            const x2 = t.x - (dx / len) * (t.radius + 7);
-            const y2 = t.y - (dy / len) * (t.radius + 7);
+            const x2 = tx - (dx / len) * (t.radius + 7);
+            const y2 = ty - (dy / len) * (t.radius + 7);
+            // Label sits off to one side of the line, not on it, and clear of
+            // both endpoints: at the midpoint it was landing under a node.
+            const mx = (sx + x2) / 2, my = (sy + y2) / 2;
+            const nx = -dy / len, ny = dx / len;   // unit normal
 
             return (
               <g key={`${l.from}->${l.to}`}>
                 <line
-                  x1={s.x} y1={s.y} x2={x2} y2={y2}
+                  x1={sx} y1={sy} x2={x2} y2={y2}
                   stroke={l.inversion ? "#ef4444" : "#4b5a73"}
                   strokeWidth={l.inversion ? 2.4 : 1.4}
                   strokeDasharray="4 4"
@@ -279,14 +313,24 @@ export function SystemMap({
                   markerEnd={l.inversion ? "url(#arrow-bad)" : "url(#arrow)"}
                   opacity={l.inversion ? 0.95 : 0.6}
                 />
-                {l.inversion && (
-                  <text
-                    x={(s.x + x2) / 2} y={(s.y + y2) / 2 - 7}
-                    textAnchor="middle" className="fill-red-400 text-[9px] font-semibold"
-                  >
-                    PRIORITY INVERSION
-                  </text>
-                )}
+                {l.inversion && (() => {
+                  const W = 108, H = 14;
+                  // Push the label clear of the line, then keep the whole box on
+                  // screen - a label half off the panel is worse than none.
+                  const lx = Math.min(Math.max(mx + nx * 13, W / 2 + 2), size.w - W / 2 - 2);
+                  const ly = Math.min(Math.max(my + ny * 13, H), (dividerY || size.h) - 4);
+                  return (
+                    <g pointerEvents="none">
+                      <rect x={lx - W / 2} y={ly - H + 3} width={W} height={H}
+                            rx={3} fill="#11161f" stroke="#ef4444" strokeWidth={0.6}
+                            opacity={0.95} />
+                      <text x={lx} y={ly - 1} textAnchor="middle"
+                            className="fill-red-400 text-[9px] font-semibold tracking-wide">
+                        PRIORITY INVERSION
+                      </text>
+                    </g>
+                  );
+                })()}
               </g>
             );
           })}
@@ -324,7 +368,7 @@ export function SystemMap({
             }
 
             return (
-              <g key={n.pid} transform={`translate(${n.x},${n.y})`}
+              <g key={n.pid} transform={`translate(${px(n)},${py(n)})`}
                  onClick={() => onSelect(selected ? null : n.pid)}
                  className="cursor-pointer">
                 {n.alert !== "none" && (
@@ -352,9 +396,15 @@ export function SystemMap({
                       className="fill-text-dim text-[10px] pointer-events-none select-none">
                   {n.label}
                 </text>
-                {n.worstAgeMs > 1000 && (
+                {/* A duration is only worth printing for a state where duration
+                    means something. RECEIVE is a server idling: healthy however
+                    long it lasts, so "RECEIVE >=4m48s" in amber flags as a fault
+                    the one thing the analysis is careful never to call a fault. */}
+                {n.worstAgeMs > 1000 && AGE_WORTH_SHOWING.has(n.worstState) && (
                   <text textAnchor="middle" y={n.radius + 24}
-                        className="fill-amber-400 text-[9px] pointer-events-none select-none">
+                        className={`text-[9px] pointer-events-none select-none ${
+                          n.alert === "critical" ? "fill-red-400" : "fill-amber-400"
+                        }`}>
                     {n.worstState} {n.worstAgeApprox ? "\u2265" : ""}{fmtDuration(n.worstAgeMs)}
                   </text>
                 )}
@@ -372,6 +422,73 @@ export function SystemMap({
     </div>
   );
 }
+
+/**
+ * Fits the force layout to the panel.
+ *
+ * Tuning the forces to fill the space does not work: the right charge for four
+ * nodes scatters forty, and the panel is a different size on every screen. So
+ * the simulation runs in whatever coordinates it likes and the result is scaled
+ * and centred at render time - the graph equivalent of zoom-to-fit.
+ *
+ * Only positions are transformed. Radii and labels keep their real size, because
+ * a four-node graph scaled 2x should be a graph that fills the panel, not a
+ * graph drawn in huge type.
+ */
+export function fitToPanel(
+  pts: Array<{ x: number; y: number; radius: number }>,
+  w: number,
+  h: number,
+) {
+  const identity = { k: 1, dx: 0, dy: 0 };
+  if (pts.length === 0 || w <= 0 || h <= 0) return identity;
+
+  const xs = pts.map((p) => p.x);
+  const ys = pts.map((p) => p.y);
+  const minX = Math.min(...xs), maxX = Math.max(...xs);
+  const minY = Math.min(...ys), maxY = Math.max(...ys);
+  const maxR = Math.max(...pts.map((p) => p.radius));
+
+  // Room for the node itself, and under it for the two lines of label.
+  const padX = maxR + 46;
+  const padY = maxR + 12;
+  const padBottom = maxR + 40;
+  const availW = w - 2 * padX;
+  const availH = h - padY - padBottom;
+  if (availW <= 0 || availH <= 0) return identity;
+
+  const spanX = maxX - minX;
+  const spanY = maxY - minY;
+  // A span of zero (one node, or a column) must not divide; it just centres.
+  const kx = spanX > 1 ? availW / spanX : Infinity;
+  const ky = spanY > 1 ? availH / spanY : Infinity;
+  // Capped, so a two-node graph does not get flung into opposite corners. NOT
+  // floored: a lower bound on the scale would let a sprawling layout overflow
+  // the panel, and staying inside the panel is the whole job. A graph wide
+  // enough to need k < 0.2 is unreadable either way, and the simulation's own
+  // clamp keeps spans bounded in practice.
+  const k = Math.min(Math.min(kx, ky), MAX_FIT_SCALE);
+  const scale = Number.isFinite(k) ? k : 1;
+
+  const cx = (minX + maxX) / 2;
+  const cy = (minY + maxY) / 2;
+  return {
+    k: scale,
+    dx: w / 2 - cx * scale,
+    dy: (padY + (h - padBottom)) / 2 - cy * scale,
+  };
+}
+
+/**
+ * Upper bound on the zoom-to-fit scale.
+ *
+ * Generous on purpose. The first version capped at 2.6 and the cap, not the
+ * panel, was what stopped a four-node graph from filling the space. The collide
+ * force already holds nodes apart in simulation coordinates, so a larger scale
+ * only ever spreads them further; the cap is here for the degenerate case of a
+ * near-zero span, not to keep small graphs small.
+ */
+const MAX_FIT_SCALE = 6;
 
 /** Radius a tray node is drawn at. Context, so smaller than a node in the graph. */
 const QUIET_R = 9;
@@ -396,7 +513,8 @@ const TRAY_PAD = 20;
  * dropping processes.
  */
 export function trayLayout(w: number, h: number, quietCount: number, linkedCount: number) {
-  if (quietCount === 0) {
+  if (quietCount === 0 || linkedCount === 0) {
+    // No tray: either nothing is quiet, or everything is and the graph takes it all.
     return { graphH: h, cols: 1, shown: 0, place: () => ({ x: 0, y: 0 }) };
   }
 
@@ -406,8 +524,7 @@ export function trayLayout(w: number, h: number, quietCount: number, linkedCount
   // First pass: how tall would the tray like to be at full column width?
   const roomyCols = Math.max(1, Math.floor(avail / wide));
   const wantRows = Math.ceil(quietCount / roomyCols);
-  const trayH =
-    linkedCount === 0 ? h : Math.min(wantRows * TRAY_ROWH + TRAY_PAD, h * 0.45);
+  const trayH = Math.min(wantRows * TRAY_ROWH + TRAY_PAD, h * 0.45);
   const graphH = h - trayH;
 
   // Second pass: fit into the height we actually got, narrowing the columns.
