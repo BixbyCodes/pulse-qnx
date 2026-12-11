@@ -222,7 +222,7 @@ fi
 source "$SDP_DEST/qnxsdp-env.sh"
 echo
 echo "Cross-compiler:"
-qcc -V 2>&1 | head -20
+qcc -V 2>&1 | head -20 || true   # see the pipefail note in 05-build-demo.sh
 
 echo
 echo "SDP installed. Disk now:"

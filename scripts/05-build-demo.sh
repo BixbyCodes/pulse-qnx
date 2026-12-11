@@ -25,7 +25,10 @@ ssh_opts=(-p "$PORT" -i "$KEY" -o StrictHostKeyChecking=no
 source "$SDP_DEST/qnxsdp-env.sh" >/dev/null
 
 echo "== Building for QNX 8.0 / $ARCH with qcc =="
-qcc -V 2>&1 | head -3
+# `| head` under `set -o pipefail` is a trap: head exits after its quota, the
+# writer gets SIGPIPE, and the pipeline's non-zero status kills the script under
+# `set -e`. qcc -V prints eight lines, so head -3 ended the build before it began.
+qcc -V 2>&1 | head -3 || true
 echo
 make -C target/inversion ARCH="$ARCH" clean all
 
