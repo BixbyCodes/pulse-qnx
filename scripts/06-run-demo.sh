@@ -17,10 +17,18 @@ USER_="${PULSE_TARGET_USER:-root}"
 KEY="${PULSE_TARGET_KEY:-$HOME/.ssh/id_ed25519}"
 DEST="${DEST:-/data/home/root}"
 
-ssh_opts=(-p "$PORT" -i "$KEY" -o StrictHostKeyChecking=no
+ssh_opts=(-n -p "$PORT" -i "$KEY" -o StrictHostKeyChecking=no
           -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR
           -o BatchMode=yes -o ConnectTimeout=10)
 on_target() { ssh "${ssh_opts[@]}" "$USER_@$HOST_" "$@"; }
+
+# Starting a background process over SSH needs all three of its standard streams
+# detached from the session. Redirecting stdout and stderr is not enough: ssh
+# waits for the channel to close, the backgrounded process still holds stdin, and
+# the command hangs forever having apparently done nothing.
+start_on_target() {
+  on_target "cd $DEST && nohup $1 > $2 2>&1 < /dev/null & echo started"
+}
 
 MODE=inversion
 for a in "$@"; do
@@ -47,15 +55,15 @@ server_args=""
 [ "$MODE" = control ] && server_args="--inherit"
 
 echo "Starting server${server_args:+ $server_args} ..."
-# Each detached with its output to a log, so the SSH session can close.
-on_target "cd $DEST && nohup ./pulse-server $server_args > server.log 2>&1 &"
+start_on_target "./pulse-server $server_args" server.log
 sleep 2
 echo "Starting hog ..."
-on_target "cd $DEST && nohup ./pulse-hog > hog.log 2>&1 &"
+start_on_target "./pulse-hog" hog.log
 sleep 1
 echo "Starting client ..."
-on_target "cd $DEST && nohup ./pulse-client > client.log 2>&1 &"
-sleep 6
+start_on_target "./pulse-client" client.log
+echo "Letting it run for 10s ..."
+sleep 10
 
 echo
 echo "== Running =="

@@ -29,10 +29,10 @@
  *
  *   pulse-server  priority  4, serves requests, each takes ~3s of real CPU work
  *   pulse-client  priority 22, sends a request every 5s and blocks for the reply
- *   pulse-hog     priority 10, burns CPU on every core
+ *   pulse-hog     priority  8, burns CPU on every core
  *
  * Run all three and the client — the highest-priority thread in the group — waits
- * on a priority-4 server that cannot get scheduled because a priority-10 hog is
+ * on a priority-4 server that cannot get scheduled because a priority-8 hog is
  * ahead of it. Classic inversion. Run the server with --inherit and the same
  * three processes behave perfectly, because the server is lifted to 22 while it
  * serves.
@@ -64,7 +64,12 @@
 
 #define DEFAULT_SERVER_PRIO 4
 #define DEFAULT_CLIENT_PRIO 22
-#define DEFAULT_HOG_PRIO    10
+/* 8, not 10. sshd and most of the QNX service processes run at 10, so a hog at
+ * 10 competes with the very SSH session being used to watch the demo - on a
+ * TCG-emulated target that is the difference between slow and unusable. 8 is
+ * still comfortably above the priority-4 server, which is all the inversion
+ * needs. */
+#define DEFAULT_HOG_PRIO    8
 #define DEFAULT_WORK_MS     3000
 #define DEFAULT_PERIOD_MS   5000
 
