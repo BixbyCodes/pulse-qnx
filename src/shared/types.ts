@@ -147,7 +147,7 @@ export interface Snapshot {
   edges: MessageEdge[];
   inversions: PriorityInversion[];
   alerts: Alert[];
-  /** Recent sloginfo lines, newest last. */
+  /** Recent slog2info lines, newest last. */
   log: LogLine[];
   /** Poll round-trip in ms — shown in the header so you can see the target's health. */
   collectMs: number;

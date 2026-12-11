@@ -142,6 +142,37 @@ not part of the tool. Pulse never knows it is there.)
 | [`target/inversion/`](target/inversion/) | the C demo, built with `qcc` |
 | [`scripts/`](scripts/) | SDP install → image → boot → harvest → demo |
 
+## Two views, and why they are shaped that way
+
+**The system map is split.** A real QNX target is mostly quiet: of 24 processes on
+an idle board, a handful are blocked on each other at any instant and the rest are
+servers sitting in `RECEIVE` waiting for work. Laying all of them out with one
+force simulation gives a blob in the middle of an unused panel, with labels on top
+of each other and the four processes that matter buried among twenty that don't.
+
+So processes with a live edge get the force layout, and processes with none are
+pinned in a captioned tray along the bottom — still visible, still clickable, out
+of the way. The tray is not a lesser list; it is the answer to *"is anything else
+involved in this?"*, and keeping it on screen is what stops the map from lying by
+omission.
+
+**The state timeline is the one view `pidin` cannot produce**, at any verbosity,
+because `pidin` only ever knows *now*. Pulse accumulates history in the browser,
+one column per poll, and draws two things per thread:
+
+- **Band colour is state.** On QNX that is where the meaning is. A thread in
+  `RECEIVE` is a healthy idle server; the same thread in `REPLY` is waiting on
+  somebody else; and the only way to tell a brief wait from a stall is to see how
+  wide the band is.
+- **The white step line is priority.** Usually flat — that is the point. When it
+  is *not* flat you are watching priority inheritance happen: run the demo server
+  with `--inherit` and its line steps from 4 up to 22 for exactly as long as each
+  call takes, then back down. That step is the mechanism the whole project is
+  about, and no snapshot can show it.
+
+The line steps rather than slopes. Priority changes at an instant; a sloped line
+would draw the thread passing through priorities it never held.
+
 ## How the analysis works
 
 **Graph edges come from the thread table, not from channel introspection.** A
@@ -201,7 +232,7 @@ on QNX 8 — it is `slog2info`.
   (`make ARCH=aarch64le`) but has not been run on hardware.
 
 ```bash
-npm test          # 84 tests, 23 of them against real QNX output
+npm test          # 115 tests, 23 of them against real QNX output
 npm run build     # typecheck + production build
 ```
 

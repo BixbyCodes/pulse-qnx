@@ -141,7 +141,10 @@ export class MockSource implements QnxSource {
     if (cmd.startsWith("pidin fds"))  return "";
     if (cmd.startsWith("pidin"))      return this.threads();
     if (cmd.startsWith("hogs"))       return this.hogs();
-    if (cmd.startsWith("sloginfo"))   return this.slog();
+    // Match "slog", not "slog2info": the collector asks for slog2info (the QNX 8
+    // name) and routing on the old QNX 6 "sloginfo" silently returned nothing, so
+    // the demo mode's log pane was always empty. Caught by a pipeline test.
+    if (cmd.startsWith("slog"))       return this.slog();
     if (cmd.startsWith("uname"))      return "QNX synthetic 8.0.0 2026/12/10 x86pc x86_64\n";
     return "";
   }

@@ -1,18 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AlertBar } from "./components/AlertBar.js";
 import { Header } from "./components/Header.js";
-import { LogPane, PriorityTimeline } from "./components/LogPane.js";
+import { LogPane, StateTimeline } from "./components/LogPane.js";
+import type { Frame } from "./components/LogPane.js";
 import { SystemMap } from "./components/SystemMap.js";
 import { ProcessList, ThreadDetail } from "./components/ThreadDetail.js";
 import { useSnapshotFeed } from "./useSnapshot.js";
 
-/** How many snapshots of priority history to keep. At 500ms, 120 is a minute. */
+/** How many snapshots of state history to keep. At 500ms, 120 is a minute. */
 const HISTORY = 120;
-
-interface Frame {
-  ts: number;
-  samples: Array<{ pid: number; tid: number; priority: number; inverted: boolean }>;
-}
 
 export default function App() {
   const feed = useSnapshotFeed();
@@ -20,7 +16,7 @@ export default function App() {
   const history = useRef<Frame[]>([]);
   const [, bump] = useState(0);
 
-  // Accumulate priority history client-side; the target only reports "now".
+  // Accumulate state history client-side; the target only reports "now".
   useEffect(() => {
     const s = feed.snapshot;
     if (!s) return;
@@ -30,7 +26,7 @@ export default function App() {
       ts: s.ts,
       samples: s.processes.flatMap((p) =>
         p.threads.map((t) => ({
-          pid: p.pid, tid: t.tid, priority: t.priority,
+          pid: p.pid, tid: t.tid, priority: t.priority, state: t.state,
           inverted: inverted.has(`${p.pid}:${t.tid}`),
         })),
       ),
@@ -85,7 +81,7 @@ export default function App() {
             selectedPid={selectedPid}
             onSelect={setSelectedPid}
           />
-          <PriorityTimeline history={history.current} pid={selectedPid} />
+          <StateTimeline history={history.current} pid={selectedPid} />
         </section>
 
         <section className="min-h-0">

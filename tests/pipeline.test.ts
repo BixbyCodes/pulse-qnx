@@ -5,6 +5,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Collector } from "../src/server/collector.js";
 import { MockSource, type QnxSource } from "../src/server/source.js";
+import type { Snapshot } from "../src/shared/types.js";
 import { parseThreadTable } from "../src/parsers/pidin.js";
 import {
   buildAlerts, deriveEdgesFromBlocking, detectPriorityInversions, groupIntoProcesses,
@@ -127,5 +128,62 @@ describe("collector resilience", () => {
 
     expect(snaps.length).toBeGreaterThan(0);
     expect(errors).toHaveLength(0);
+  });
+});
+
+/**
+ * The mock has to answer the commands the collector actually sends.
+ *
+ * This exists because it didn't. The collector asks for `slog2info` — the QNX 8
+ * name — while MockSource routed on `sloginfo`, the QNX 6 one. Nothing matched,
+ * `run` fell through to its empty default, and the log pane in demo mode was
+ * silently blank. No test failed, because every test asked the mock for `pidin`.
+ *
+ * Demo mode is the first thing anyone without a QNX target will run, so a hole
+ * there is worse than a hole in the real path. The list below is read straight
+ * off `grep '\.run("' src/server/`, so a renamed command breaks a test instead
+ * of a panel.
+ */
+describe("mock source answers every command the collector sends", () => {
+  const COMMANDS = [
+    "pidin",
+    "pidin info",
+    "pidin ch",
+    "hogs -i 2",
+    "slog2info",
+  ] as const;
+
+  for (const cmd of COMMANDS) {
+    it(`answers \`${cmd}\` with something`, async () => {
+      const src = new MockSource();
+      await src.connect();
+      const out = await src.run(cmd);
+      expect(out.length, `${cmd} returned nothing`).toBeGreaterThan(0);
+    });
+  }
+
+  it("fills the log pane in demo mode", async () => {
+    // The symptom the routing bug produced, asserted at the level the user sees.
+    // The slow path runs on tick 0, so the very first snapshot carries the log.
+    const src = new MockSource();
+    await src.connect();
+
+    const snapshot = await new Promise<Snapshot>((resolve, reject) => {
+      const c = new Collector(src, {
+        intervalMs: 10,
+        onSnapshot: (snap) => { c.stop(); resolve(snap); },
+        onError: (e) => { c.stop(); reject(e); },
+      });
+      c.start();
+    });
+
+    expect(snapshot.log.length).toBeGreaterThan(0);
+    expect(snapshot.log.some((l) => l.text.trim().length > 0)).toBe(true);
+  });
+
+  it("returns empty for an unknown command rather than throwing", async () => {
+    const src = new MockSource();
+    await src.connect();
+    await expect(src.run("ls /nope")).resolves.toBe("");
   });
 });
