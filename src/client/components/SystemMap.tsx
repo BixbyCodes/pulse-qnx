@@ -24,6 +24,8 @@ interface Node extends SimulationNodeDatum {
   alert: "none" | "warn" | "critical";
   worstState: string;
   worstAgeMs: number;
+  /** worstAgeMs is a lower bound: the thread was already in this state at the first poll. */
+  worstAgeApprox: boolean;
 }
 
 interface Link extends SimulationLinkDatum<Node> {
@@ -91,6 +93,7 @@ export function SystemMap({
         alert: alertByPid.get(p.pid) ?? ("none" as const),
         worstState: worst?.state ?? "UNKNOWN",
         worstAgeMs: worst?.stateAgeMs ?? 0,
+        worstAgeApprox: worst?.stateAgeIsLowerBound === true,
       };
 
       const existing = nodesRef.current.get(p.pid);
@@ -256,7 +259,7 @@ export function SystemMap({
                 {n.worstAgeMs > 1000 && (
                   <text textAnchor="middle" y={n.radius + 24}
                         className="fill-amber-400 text-[9px] pointer-events-none select-none">
-                    {n.worstState} {fmtDuration(n.worstAgeMs)}
+                    {n.worstState} {n.worstAgeApprox ? "\u2265" : ""}{fmtDuration(n.worstAgeMs)}
                   </text>
                 )}
               </g>
