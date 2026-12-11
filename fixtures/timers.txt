@@ -1,0 +1,152 @@
+     pid tid name                         
+       1   1 /proc/boot/procnto-smp-instr 
+	     0    0    0 MONO -Aa-  220570/0 0 PULSE 0x40000000:10 0:0
+       1   2 /proc/boot/procnto-smp-instr 
+       1   3 /proc/boot/procnto-smp-instr 
+       1   4 /proc/boot/procnto-smp-instr 
+       1   5 /proc/boot/procnto-smp-instr 
+       1   6 /proc/boot/procnto-smp-instr 
+       1   7 /proc/boot/procnto-smp-instr 
+       1   8 /proc/boot/procnto-smp-instr 
+       1   9 /proc/boot/procnto-smp-instr 
+       1  10 /proc/boot/procnto-smp-instr 
+       1  11 /proc/boot/procnto-smp-instr 
+       1  12 /proc/boot/procnto-smp-instr 
+       1  13 /proc/boot/procnto-smp-instr 
+       1  14 /proc/boot/procnto-smp-instr 
+       1  15 /proc/boot/procnto-smp-instr 
+       1  16 /proc/boot/procnto-smp-instr 
+
+   16387   1 proc/boot/slogger2           
+	     0    0    0 MONO --a-  86151688903/86400000000 0 PULSE 0x40000001:10 0:0
+
+   28676   1 proc/boot/pci-server         
+   28676   2 proc/boot/pci-server         
+   28676   3 proc/boot/pci-server         
+
+   49157   1 proc/boot/devc-ser8250       
+	     0    0    0 REAL ----  0/0 0 PULSE 0x40000001:24 0x1:0
+   49157   2 proc/boot/devc-ser8250       
+   49157   3 proc/boot/devc-ser8250       
+
+   57351   1 proc/boot/ksh                
+
+   61446   1 proc/boot/fsevmgr            
+   61446   2 proc/boot/fsevmgr            
+   61446   3 proc/boot/fsevmgr            
+   61446   4 proc/boot/fsevmgr            
+
+   65544   1 proc/boot/devb-eide          
+	     0    0    0 REAL --a-  291753/1000000 0 PULSE 0x40000002:21 0x3:0
+	     1    0    0 REAL --a-  200530/1000000 0 PULSE 0x40000003:21 0x3:0
+	     2    0    0 MONO --a-  151262/500000 0 PULSE 0x40000005:21 0x71:0x3100000000
+	     3    0    0 MONO ----  0/0 0 PULSE 0x40000006:-1 0x1:0
+	     4    0    0 MONO ----  0/0 0 PULSE 0x40000004:21 0x3:0
+	     5    0    0 MONO ----  0/0 5000000 PULSE 0x40000004:21 0x1:0x1b8f72e910
+	     6    0    0 MONO ----  0/0 5000000 PULSE 0x40000004:21 0x1:0x1b8f731f10
+	     7    0    0 MONO --a-  1651066/0 5000000 PULSE 0x40000004:21 0x1:0x1b8f74eb00
+   65544   2 proc/boot/devb-eide          
+   65544   3 proc/boot/devb-eide          
+   65544   4 proc/boot/devb-eide          
+   65544   5 proc/boot/devb-eide          
+   65544   6 proc/boot/devb-eide          
+   65544   7 proc/boot/devb-eide          
+   65544   8 proc/boot/devb-eide          
+   65544   9 proc/boot/devb-eide          
+   65544  10 proc/boot/devb-eide          
+   65544  11 proc/boot/devb-eide          
+   65544  12 proc/boot/devb-eide          
+   65544  13 proc/boot/devb-eide          
+   65544  14 proc/boot/devb-eide          
+   65544  15 proc/boot/devb-eide          
+   65544  16 proc/boot/devb-eide          
+
+  131081   1 system/bin/random            
+	     0    0    0 SOFT --a-  351669682/600000000 0 PULSE 0x40000004:10 0x1:0
+	     1    0    0 SOFT --a-  51670148/60000000 0 PULSE 0x40000004:10 0x2:0
+  131081   2 system/bin/random            
+  131081   3 system/bin/random            
+  131081   4 system/bin/random            
+
+  143370   1 system/bin/pipe              
+  143370   2 system/bin/pipe              
+  143370   3 system/bin/pipe              
+  143370   4 system/bin/pipe              
+  143370   6 system/bin/pipe              
+
+  155659   1 system/bin/devc-pty          
+	     0    0    0 REAL ----  0/0 0 PULSE 0x40000001:20 0x1:0
+
+  159756   1 system/bin/dumper            
+  159756   2 system/bin/dumper            
+
+  163853   1 system/bin/io-sock           
+	     0    0    0 MONO --a-  233396/0 0 PULSE -6:21 0x2:0
+	     1    0    0 MONO --a-  35360/0 0 PULSE -7:21 0x2:0
+  163853   2 system/bin/io-sock           
+  163853   3 system/bin/io-sock           
+  163853   4 system/bin/io-sock           
+  163853   5 system/bin/io-sock           
+  163853   6 system/bin/io-sock           
+  163853   7 system/bin/io-sock           
+  163853   8 system/bin/io-sock           
+  163853   9 system/bin/io-sock           
+  163853  10 system/bin/io-sock           
+  163853  11 system/bin/io-sock           
+  163853  12 system/bin/io-sock           
+  163853  13 system/bin/io-sock           
+  163853  14 system/bin/io-sock           
+  163853  15 system/bin/io-sock           
+  163853  16 system/bin/io-sock           
+  163853  17 system/bin/io-sock           
+  163853  18 system/bin/io-sock           
+  163853  19 system/bin/io-sock           
+  163853  20 system/bin/io-sock           
+  163853  21 system/bin/io-sock           
+  163853  22 system/bin/io-sock           
+  163853  23 system/bin/io-sock           
+  163853  24 system/bin/io-sock           
+  163853  25 system/bin/io-sock           
+  163853  26 system/bin/io-sock           
+  163853  27 system/bin/io-sock           
+  163853  28 system/bin/io-sock           
+  163853  29 system/bin/io-sock           
+  163853  30 system/bin/io-sock           
+  163853  31 system/bin/io-sock           
+  163853  32 system/bin/io-sock           
+  163853  33 system/bin/io-sock           
+  163853  34 system/bin/io-sock           
+  163853  35 system/bin/io-sock           
+  163853  36 system/bin/io-sock           
+  163853  37 system/bin/io-sock           
+  163853  38 system/bin/io-sock           
+  163853  39 system/bin/io-sock           
+  163853  40 system/bin/io-sock           
+  163853  41 system/bin/io-sock           
+
+  225297   1 system/bin/dhcpcd            
+
+  249870   1 system/bin/sshd              
+
+  253967   1 system/bin/qconn             
+  253967   2 system/bin/qconn             
+
+  258064   1 system/bin/mqueue            
+
+  282643   1 system/bin/io-usb-otg        
+  282643   2 system/bin/io-usb-otg        
+  282643   3 system/bin/io-usb-otg        
+  282643   4 system/bin/io-usb-otg        
+  282643   5 system/bin/io-usb-otg        
+  282643   6 system/bin/io-usb-otg        
+  282643   7 system/bin/io-usb-otg        
+
+ 1859602   1 system/bin/sshd-session      
+	     0    0    0 REAL ----  0/0 0 SIGNAL 14
+
+ 1875970   1 system/bin/sshd-session      
+
+ 1875988   1 bin/sh                       
+
+ 1880085   1 proc/boot/pidin              
+

@@ -1,0 +1,146 @@
+     pid tid name                                                                 
+       1   1 /proc/boot/procnto-smp-instr 
+		00000001: flags 0000000a PulseQ 0 SendQ 0 ReceiveQ 7 ReplyQ 1 Type -
+       1   2 /proc/boot/procnto-smp-instr 
+       1   3 /proc/boot/procnto-smp-instr 
+       1   4 /proc/boot/procnto-smp-instr 
+       1   5 /proc/boot/procnto-smp-instr 
+       1   6 /proc/boot/procnto-smp-instr 
+       1   7 /proc/boot/procnto-smp-instr 
+       1   8 /proc/boot/procnto-smp-instr 
+       1   9 /proc/boot/procnto-smp-instr 
+       1  10 /proc/boot/procnto-smp-instr 
+       1  11 /proc/boot/procnto-smp-instr 
+       1  12 /proc/boot/procnto-smp-instr 
+       1  13 /proc/boot/procnto-smp-instr 
+       1  14 /proc/boot/procnto-smp-instr 
+       1  15 /proc/boot/procnto-smp-instr 
+       1  16 /proc/boot/procnto-smp-instr 
+   16387   1 proc/boot/slogger2           
+		00000001: flags 0000004a PulseQ 0 SendQ 0 ReceiveQ 1 ReplyQ 0 Type -
+   28676   1 proc/boot/pci-server         
+		00000001: flags 0000004a PulseQ 0 SendQ 0 ReceiveQ 3 ReplyQ 0 Type -
+   28676   2 proc/boot/pci-server         
+   28676   3 proc/boot/pci-server         
+   49157   1 proc/boot/devc-ser8250       
+		00000001: flags 0000004a PulseQ 0 SendQ 0 ReceiveQ 1 ReplyQ 1 Type -
+   49157   2 proc/boot/devc-ser8250       
+   49157   3 proc/boot/devc-ser8250       
+   57351   1 proc/boot/ksh                
+   61446   1 proc/boot/fsevmgr            
+		00000001: flags 0000000a PulseQ 0 SendQ 0 ReceiveQ 2 ReplyQ 0 Type -
+		00000002: flags 0000000a PulseQ 0 SendQ 0 ReceiveQ 1 ReplyQ 0 Type -
+   61446   2 proc/boot/fsevmgr            
+   61446   3 proc/boot/fsevmgr            
+   61446   4 proc/boot/fsevmgr            
+   65544   1 proc/boot/devb-eide          
+		00000001: flags 0000000a PulseQ 0 SendQ 0 ReceiveQ 1 ReplyQ 0 Type -
+		00000002: flags 0000000a PulseQ 0 SendQ 0 ReceiveQ 1 ReplyQ 0 Type -
+		00000003: flags 0000206a PulseQ 0 SendQ 0 ReceiveQ 8 ReplyQ 0 Type -
+		00000004: flags 00001000 PulseQ 0 SendQ 0 ReceiveQ 1 ReplyQ 0 Type -
+		00000005: flags 00001000 PulseQ 0 SendQ 0 ReceiveQ 1 ReplyQ 0 Type -
+		00000006: flags 00000002 PulseQ 0 SendQ 0 ReceiveQ 1 ReplyQ 0 Type -
+   65544   2 proc/boot/devb-eide          
+   65544   3 proc/boot/devb-eide          
+   65544   4 proc/boot/devb-eide          
+   65544   5 proc/boot/devb-eide          
+   65544   6 proc/boot/devb-eide          
+   65544   7 proc/boot/devb-eide          
+   65544   8 proc/boot/devb-eide          
+   65544   9 proc/boot/devb-eide          
+   65544  10 proc/boot/devb-eide          
+   65544  11 proc/boot/devb-eide          
+   65544  12 proc/boot/devb-eide          
+   65544  13 proc/boot/devb-eide          
+   65544  14 proc/boot/devb-eide          
+   65544  15 proc/boot/devb-eide          
+   65544  16 proc/boot/devb-eide          
+  131081   1 system/bin/random            
+		00000001: flags 0000004a PulseQ 0 SendQ 0 ReceiveQ 1 ReplyQ 0 Type -
+		00000002: flags 00001000 PulseQ 0 SendQ 0 ReceiveQ 1 ReplyQ 0 Type -
+  131081   2 system/bin/random            
+  131081   3 system/bin/random            
+  131081   4 system/bin/random            
+  143370   1 system/bin/pipe              
+		00000001: flags 0000004a PulseQ 0 SendQ 0 ReceiveQ 4 ReplyQ 0 Type -
+  143370   2 system/bin/pipe              
+  143370   3 system/bin/pipe              
+  143370   4 system/bin/pipe              
+  143370   5 system/bin/pipe              
+  155659   1 system/bin/devc-pty          
+		00000001: flags 0000004a PulseQ 0 SendQ 0 ReceiveQ 1 ReplyQ 0 Type -
+  159756   1 system/bin/dumper            
+		00000001: flags 0000004a PulseQ 0 SendQ 0 ReceiveQ 1 ReplyQ 0 Type -
+		00000002: flags 00001000 PulseQ 0 SendQ 0 ReceiveQ 1 ReplyQ 0 Type -
+  159756   2 system/bin/dumper            
+  163853   1 system/bin/io-sock           
+		00000001: flags 0000000b PulseQ 0 SendQ 0 ReceiveQ 3 ReplyQ 0 Type -
+		00000002: flags 00000003 PulseQ 0 SendQ 0 ReceiveQ 5 ReplyQ 0 Type -
+		00000003: flags 00001101 PulseQ 0 SendQ 0 ReceiveQ 1 ReplyQ 0 Type -
+		00000004: flags 00001101 PulseQ 0 SendQ 0 ReceiveQ 1 ReplyQ 0 Type -
+		00000005: flags 00001101 PulseQ 0 SendQ 0 ReceiveQ 1 ReplyQ 0 Type -
+		00000006: flags 00001101 PulseQ 0 SendQ 0 ReceiveQ 1 ReplyQ 0 Type -
+		00000007: flags 00001101 PulseQ 0 SendQ 0 ReceiveQ 1 ReplyQ 0 Type -
+		00000008: flags 00001101 PulseQ 0 SendQ 0 ReceiveQ 1 ReplyQ 0 Type -
+		00000009: flags 00001101 PulseQ 0 SendQ 0 ReceiveQ 1 ReplyQ 0 Type -
+		0000000a: flags 00001101 PulseQ 0 SendQ 0 ReceiveQ 1 ReplyQ 0 Type -
+  163853   2 system/bin/io-sock           
+  163853   3 system/bin/io-sock           
+  163853   4 system/bin/io-sock           
+  163853   5 system/bin/io-sock           
+  163853   6 system/bin/io-sock           
+  163853   7 system/bin/io-sock           
+  163853   8 system/bin/io-sock           
+  163853   9 system/bin/io-sock           
+  163853  10 system/bin/io-sock           
+  163853  11 system/bin/io-sock           
+  163853  12 system/bin/io-sock           
+  163853  13 system/bin/io-sock           
+  163853  14 system/bin/io-sock           
+  163853  15 system/bin/io-sock           
+  163853  16 system/bin/io-sock           
+  163853  17 system/bin/io-sock           
+  163853  18 system/bin/io-sock           
+  163853  19 system/bin/io-sock           
+  163853  20 system/bin/io-sock           
+  163853  21 system/bin/io-sock           
+  163853  22 system/bin/io-sock           
+  163853  23 system/bin/io-sock           
+  163853  24 system/bin/io-sock           
+  163853  25 system/bin/io-sock           
+  163853  26 system/bin/io-sock           
+  163853  27 system/bin/io-sock           
+  163853  28 system/bin/io-sock           
+  163853  29 system/bin/io-sock           
+  163853  30 system/bin/io-sock           
+  163853  31 system/bin/io-sock           
+  163853  32 system/bin/io-sock           
+  163853  33 system/bin/io-sock           
+  163853  34 system/bin/io-sock           
+  163853  35 system/bin/io-sock           
+  163853  36 system/bin/io-sock           
+  163853  37 system/bin/io-sock           
+  163853  38 system/bin/io-sock           
+  163853  39 system/bin/io-sock           
+  163853  40 system/bin/io-sock           
+  163853  41 system/bin/io-sock           
+  225297   1 system/bin/dhcpcd            
+  249870   1 system/bin/sshd              
+  253967   1 system/bin/qconn             
+		00000001: flags 0000004a PulseQ 0 SendQ 0 ReceiveQ 1 ReplyQ 0 Type -
+  253967   2 system/bin/qconn             
+  258064   1 system/bin/mqueue            
+		00000001: flags 0000004a PulseQ 0 SendQ 0 ReceiveQ 1 ReplyQ 0 Type -
+  282643   1 system/bin/io-usb-otg        
+		00000001: flags 0000004a PulseQ 0 SendQ 0 ReceiveQ 2 ReplyQ 0 Type -
+		00000002: flags 0000004a PulseQ 0 SendQ 0 ReceiveQ 1 ReplyQ 0 Type -
+  282643   2 system/bin/io-usb-otg        
+  282643   3 system/bin/io-usb-otg        
+  282643   4 system/bin/io-usb-otg        
+  282643   5 system/bin/io-usb-otg        
+  282643   6 system/bin/io-usb-otg        
+  282643   7 system/bin/io-usb-otg        
+ 1658882   1 system/bin/sshd-session      
+ 1675282   1 system/bin/sshd-session      
+ 1675284   1 bin/sh                       
+ 1679381   1 proc/boot/pidin              

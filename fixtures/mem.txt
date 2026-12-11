@@ -1,0 +1,595 @@
+     pid tid name                         prio STATE                      code  data        stack
+       1   1 /proc/boot/procnto-smp-instr   0f READY                      792K  157K     28K/164K
+       1   2 /proc/boot/procnto-smp-instr   0f READY                      792K  157K     28K/164K
+       1   3 /proc/boot/procnto-smp-instr 255i INTR                       792K  157K       0/164K
+       1   4 /proc/boot/procnto-smp-instr 255i INTR                       792K  157K       0/164K
+       1   5 /proc/boot/procnto-smp-instr 254i INTR                       792K  157K       0/164K
+       1   6 /proc/boot/procnto-smp-instr 254i INTR                       792K  157K       0/164K
+       1   7 /proc/boot/procnto-smp-instr   1f NANOSLEEP                  792K  157K       0/164K
+       1   8 /proc/boot/procnto-smp-instr  10r ???                        792K  157K     12K/164K
+       1   9 /proc/boot/procnto-smp-instr  10r RUNNING                    792K  157K     12K/164K
+       1  10 /proc/boot/procnto-smp-instr  10r RECEIVE                    792K  157K     12K/164K
+       1  11 /proc/boot/procnto-smp-instr  10r RECEIVE                    792K  157K     12K/164K
+       1  12 /proc/boot/procnto-smp-instr  10r RECEIVE                    792K  157K     12K/164K
+       1  13 /proc/boot/procnto-smp-instr  11r RECEIVE                    792K  157K     12K/164K
+       1  14 /proc/boot/procnto-smp-instr  10r RECEIVE                    792K  157K     12K/164K
+       1  15 /proc/boot/procnto-smp-instr  10r RECEIVE                    792K  157K     12K/164K
+       1  16 /proc/boot/procnto-smp-instr  10r RECEIVE                    792K  157K     12K/164K
+             procnto-smp-instr             @ffff800000002000                 792K  157K
+   16387   1 proc/boot/slogger2            10r RECEIVE                   1108K  408K    512K/512K
+             slogger2                      @1796c03000                  64K  8192
+             ldqnx-64.so.2                 @2504b43000                 224K   12K
+             libslog2.so.1                 @2504b7f000                  20K  4096
+             libsecpol.so.1                @2504b86000                  20K  4096
+             libc.so.6                     @2504b8d000                 668K  8192
+             libgcc_s.so.1                 @2504c40000                 112K  4096
+             **zero ELF**                  @1796c15000 (       0)            4096
+             **zero ELF**                  @2504b7e000 (       0)            4096
+             **zero ELF**                  @2504b84000 (       0)            4096
+             **zero ELF**                  @2504b8b000 (       0)            4096
+             **zero ELF**                  @2504c34000 (       0)             16K
+             **zero ELF**                  @2504c3a000 (       0)             24K
+             **zero ELF**                  @2504c5c000 (       0)            4096
+             **heap**                      @3884a35000 (       0)             84K
+             /shmem/slogger2/console.16387 @45064aa000 (       0)             20K
+             hmem/slogger2/devb_eide.65544 @45064af000 (       0)             68K
+             hmem/slogger2/devc_pty.155659 @45064c0000 (       0)             68K
+             /shmem/slogger2/dhcpcd.221199 @45064d1000 (       0)             68K
+   28676   1 proc/boot/pci-server          10r RECEIVE                   1476K  500K    256K/768K
+   28676   2 proc/boot/pci-server          10r RECEIVE                   1476K  500K    256K/768K
+   28676   3 proc/boot/pci-server          10r RECEIVE                   1476K  500K    256K/768K
+             pci-server                    @2f7b552000                 156K  8192
+             ldqnx-64.so.2                 @48f23e7000                 224K   12K
+             libpci.so.3.0                 @48f2423000                 136K   16K
+             libsecpol.so.1                @48f244b000                  20K  4096
+             libc.so.6                     @48f2452000                 668K  8192
+             libgcc_s.so.1                 @48f2505000                 112K  4096
+             pci_slog2.so.3.0              @48f2523000                 8192  4096
+             libslog2.so.1                 @48f2527000                  20K  4096
+             pci_debug2.so.3.0             @48f252e000                 4096  4096
+             pci_hw-Intel_x86.so.3.1       @48f2531000                 104K  4096
+             pci_cap-0x11.so.3.0           @48f255d000                  24K  4096
+             mem/slogger2/pci_server.28676 @3bfa842000 (       0)             68K
+             /dev/shmem/pci/pci_hw         @3bfa853000 (       0)            4096
+             /slogger2/pci_server.28676..0 @3bfa854000 (       0)             68K
+             /dev/shmem/pci/pci_db         @3bfa865000 (       0)             36K
+             /dev/shmem/pci/pci_sync       @3bfa86e000 (       0)            4096
+             memory                        @3bfa86f000 (feb91000)            4096
+             memory                        @3bfa870000 (feb91000)            4096
+             **zero ELF**                  @48f2422000 (       0)            4096
+             **zero ELF**                  @48f2445000 (       0)            8192
+             **zero ELF**                  @48f2450000 (       0)            4096
+             **zero ELF**                  @48f24f9000 (       0)             16K
+             **zero ELF**                  @48f24ff000 (       0)             24K
+             **zero ELF**                  @48f2521000 (       0)            4096
+             **zero ELF**                  @48f2525000 (       0)            4096
+             **zero ELF**                  @48f252c000 (       0)            4096
+             **zero ELF**                  @48f252f000 (       0)            4096
+             **zero ELF**                  @48f254b000 (       0)            4096
+             **zero ELF**                  @48f254d000 (       0)             64K
+             **zero ELF**                  @48f2563000 (       0)            4096
+             **heap**                      @59ed264000 (       0)             28K
+             **heap**                      @59ed26b000 (       0)            4096
+             **heap**                      @59ed26c000 (       0)             72K
+   49157   1 proc/boot/devc-ser8250        10r RECEIVE                   1096K  172K    512K/512K
+   49157   2 proc/boot/devc-ser8250       254i INTR                      1096K  172K       0/512K
+   49157   3 proc/boot/devc-ser8250       254i INTR                      1096K  172K       0/512K
+             devc-ser8250                  @4b6d4da000                  72K  8192
+             ldqnx-64.so.2                 @51350c2000                 224K   12K
+             libsecpol.so.1                @51350fe000                  20K  4096
+             libc.so.6                     @5135105000                 668K  8192
+             libgcc_s.so.1                 @51351b8000                 112K  4096
+             **heap**                      @243b275000 (       0)             84K
+             **zero ELF**                  @51350fd000 (       0)            4096
+             **zero ELF**                  @5135103000 (       0)            4096
+             **zero ELF**                  @51351ac000 (       0)             16K
+             **zero ELF**                  @51351b2000 (       0)             24K
+             **zero ELF**                  @51351d4000 (       0)            4096
+   57351   1 proc/boot/ksh                 10r REPLY                     1256K  168K    512K/512K
+             ksh                           @4a2b304000                 252K   12K
+             ldqnx-64.so.2                 @16ad418000                 224K   12K
+             libc.so.6                     @16ad454000                 668K  8192
+             libgcc_s.so.1                 @16ad507000                 112K  4096
+             **zero ELF**                  @16ad453000 (       0)            4096
+             **zero ELF**                  @16ad4fb000 (       0)             16K
+             **zero ELF**                  @16ad501000 (       0)             24K
+             **zero ELF**                  @16ad523000 (       0)            4096
+             **heap**                      @3e2818c000 (       0)             76K
+             **zero ELF**                  @4a2b346000 (       0)            8192
+   61446   1 proc/boot/fsevmgr             10r SIGWAITINFO               1180K  228K    512K/584K
+   61446   2 proc/boot/fsevmgr             10r RECEIVE                   1180K  228K     24K/584K
+   61446   3 proc/boot/fsevmgr             10r RECEIVE                   1180K  228K     24K/584K
+   61446   4 proc/boot/fsevmgr             10r RECEIVE                   1180K  228K     24K/584K
+             fsevmgr                       @5e91f8d000                  24K  8192
+             ldqnx-64.so.2                 @2cf9bff000                 224K   12K
+             libfsnotify.so.1              @2cf9c3b000                  44K   12K
+             libqh.so.1                    @2cf9c4a000                  68K  4096
+             libslog2.so.1                 @2cf9c5e000                  20K  4096
+             libsecpol.so.1                @2cf9c65000                  20K  4096
+             libc.so.6                     @2cf9c6c000                 668K  8192
+             libgcc_s.so.1                 @2cf9d1f000                 112K  4096
+             **heap**                      @10a37de000 (       0)             92K
+             **zero ELF**                  @2cf9c3a000 (       0)            4096
+             **zero ELF**                  @2cf9c46000 (       0)            4096
+             **zero ELF**                  @2cf9c5b000 (       0)            8192
+             **zero ELF**                  @2cf9c63000 (       0)            4096
+             **zero ELF**                  @2cf9c6a000 (       0)            4096
+             **zero ELF**                  @2cf9d13000 (       0)             16K
+             **zero ELF**                  @2cf9d19000 (       0)             24K
+             **zero ELF**                  @2cf9d3b000 (       0)            4096
+             /shmem/slogger2/fsevmgr.61446 @3fdb87d000 (       0)             12K
+   65544   1 proc/boot/devb-eide           10r SIGWAITINFO               2084K   67M     64K/324K
+   65544   2 proc/boot/devb-eide           21r RECEIVE                   2084K   67M     16K/324K
+   65544   3 proc/boot/devb-eide          254i INTR                      2084K   67M       0/324K
+   65544   4 proc/boot/devb-eide           21r RECEIVE                   2084K   67M     16K/324K
+   65544   5 proc/boot/devb-eide          254i INTR                      2084K   67M       0/324K
+   65544   6 proc/boot/devb-eide           21r RECEIVE                   2084K   67M     20K/324K
+   65544   7 proc/boot/devb-eide           10r RECEIVE                   2084K   67M     24K/324K
+   65544   8 proc/boot/devb-eide           10r RECEIVE                   2084K   67M     24K/324K
+   65544   9 proc/boot/devb-eide           10r RECEIVE                   2084K   67M     20K/324K
+   65544  10 proc/boot/devb-eide           10r RECEIVE                   2084K   67M     20K/324K
+   65544  11 proc/boot/devb-eide           10r RECEIVE                   2084K   67M     20K/324K
+   65544  12 proc/boot/devb-eide           10r RECEIVE                   2084K   67M     20K/324K
+   65544  13 proc/boot/devb-eide           10r RECEIVE                   2084K   67M     20K/324K
+   65544  14 proc/boot/devb-eide           10r RECEIVE                   2084K   67M     20K/324K
+   65544  15 proc/boot/devb-eide           10r RECEIVE                   2084K   67M     20K/324K
+   65544  16 proc/boot/devb-eide           10r RECEIVE                   2084K   67M     20K/324K
+             devb-eide                     @43e3adc000                 116K   12K
+             ldqnx-64.so.2                 @314aada000                 224K   12K
+             libsecpol.so.1                @314ab16000                  20K  4096
+             libslog2.so.1                 @314ab1d000                  20K  4096
+             libcam.so.2                   @314ab24000                  96K  4096
+             libc.so.6                     @314ab3e000                 668K  8192
+             libgcc_s.so.1                 @314abf1000                 112K  4096
+             io-blk.so                     @314ac0f000                 284K  8192
+             libfsnotify.so.1              @314ac5b000                  44K   12K
+             pci_bkwd_compat.so.3.0        @314ac6a000                  16K  4096
+             libpci.so.3.0                 @314ac70000                 136K   16K
+             pci_slog2.so.3.0              @314ac98000                 8192  4096
+             pci_hw-Intel_x86.so.3.1       @314ac9c000                 104K  4096
+             cam-disk.so                   @314acc8000                  12K  4096
+             fs-qnx6.so                    @314accd000                 224K  4096
+             **heap**                      @1b8f481000 (       0)             44K
+             **heap**                      @1b8f48c000 (       0)            4096
+             **heap**                      @1b8f48d000 (       0)           2744K
+             **heap**                      @1b8f73c000 (       0)            236K
+             **heap**                      @1b8f778000 (       0)             28K
+             **heap**                      @1b8f78a000 (    6000)            4096
+             **heap**                      @1b8f78c000 (       0)            304K
+             **zero ELF**                  @314ab15000 (       0)            4096
+             **zero ELF**                  @314ab1b000 (       0)            4096
+             **zero ELF**                  @314ab22000 (       0)            4096
+             **zero ELF**                  @314ab3c000 (       0)            4096
+             **zero ELF**                  @314abe5000 (       0)             16K
+             **zero ELF**                  @314abeb000 (       0)             24K
+             **zero ELF**                  @314ac0d000 (       0)            4096
+             **zero ELF**                  @314ac56000 (       0)            8192
+             **zero ELF**                  @314ac5a000 (       0)            4096
+             **zero ELF**                  @314ac66000 (       0)            4096
+             **zero ELF**                  @314ac6e000 (       0)            4096
+             **zero ELF**                  @314ac92000 (       0)            8192
+             **zero ELF**                  @314ac9a000 (       0)            4096
+             **zero ELF**                  @314acb6000 (       0)            4096
+             **zero ELF**                  @314acb8000 (       0)             64K
+             **zero ELF**                  @314accb000 (       0)            4096
+             **zero ELF**                  @314ad05000 (       0)            4096
+             m/slogger2/devb_eide.65544..0 @5de8dce000 (       0)             68K
+             m/slogger2/devb_eide.65544..1 @5de8ddf000 (       0)             68K
+             /dev/shmem/pci/pci_db         @5de8df0000 (       0)             36K
+             /dev/shmem/pci/pci_sync       @5de8df9000 (       0)            4096
+             /dev/shmem/pci/pci_hw         @5de8dfa000 (       0)            4096
+             **anonymous**                 @5de8dfb000 (       0)            4096
+             sysram&below4G                @5de8dfc000 (       0)            4096
+             **anonymous**                 @5de8dfd000 (       0)            4096
+             sysram&below4G                @5de8dfe000 (       0)            4096
+             sysram&below4G                @5de8dff000 (       0)            4096
+             sysram&below4G                @5de8e00000 (       0)            4096
+             **anonymous**                 @5de8e01000 (       0)             64M
+             sysram&below4G                @5dece11000 (       0)            4096
+  131081   1 system/bin/random             10r SIGWAITINFO               5672K 1024K   512K/1280K
+  131081   2 system/bin/random             10r NANOSLEEP                 5672K 1024K   256K/1280K
+  131081   3 system/bin/random             10r RECEIVE                   5672K 1024K   256K/1280K
+  131081   4 system/bin/random             10r RECEIVE                   5672K 1024K   256K/1280K
+             random                        @522ce43000                  36K   12K
+             ldqnx-64.so.2                 @23dbf46000                 224K   12K
+             libqcrypto.so.1.0             @23dbf82000                  32K  4096
+             libsecpol.so.1                @23dbf8c000                  20K  4096
+             libqh.so.1                    @23dbf93000                  68K  4096
+             libc.so.6                     @23dbfa7000                 668K  8192
+             libgcc_s.so.1                 @23dc05a000                 112K  4096
+             libslog2.so.1                 @23dc078000                  20K  4096
+             qcrypto-openssl-3.so          @23dc07f000                  60K  4096
+             libcrypto.so.3                @23dc094000                4152K   12K
+             libsocket.so.4                @23dc503000                 280K  4096
+             **zero ELF**                  @23dbf81000 (       0)            4096
+             **zero ELF**                  @23dbf8a000 (       0)            4096
+             **zero ELF**                  @23dbf91000 (       0)            4096
+             **zero ELF**                  @23dbfa4000 (       0)            8192
+             **zero ELF**                  @23dc04e000 (       0)             16K
+             **zero ELF**                  @23dc054000 (       0)             24K
+             **zero ELF**                  @23dc076000 (       0)            4096
+             **zero ELF**                  @23dc07d000 (       0)            4096
+             **zero ELF**                  @23dc08e000 (       0)             20K
+             **zero ELF**                  @23dc4a2000 (       0)            368K
+             **zero ELF**                  @23dc501000 (       0)            8192
+             **zero ELF**                  @23dc549000 (       0)            8192
+             **zero ELF**                  @23dc54c000 (       0)             24K
+             /shmem/slogger2/random.131081 @350343f000 (       0)             36K
+             mem/slogger2/random.131081..0 @3503448000 (       0)             56K
+             **heap**                      @41a6d12000 (       0)            356K
+             **heap**                      @41a6d6b000 (       0)            4096
+             **zero ELF**                  @522ce4f000 (       0)            4096
+  143370   1 system/bin/pipe               10r SIGWAITINFO               1048K  428K    512K/560K
+  143370   2 system/bin/pipe               10r RECEIVE                   1048K  428K     12K/560K
+  143370   3 system/bin/pipe               10r RECEIVE                   1048K  428K     12K/560K
+  143370   5 system/bin/pipe               10r RECEIVE                   1048K  428K     12K/560K
+  143370   6 system/bin/pipe               10r RECEIVE                   1048K  428K     12K/560K
+             pipe                          @189572b000                  24K  8192
+             ldqnx-64.so.2                 @23056aa000                 224K   12K
+             libsecpol.so.1                @23056e6000                  20K  4096
+             libc.so.6                     @23056ed000                 668K  8192
+             libgcc_s.so.1                 @23057a0000                 112K  4096
+             **zero ELF**                  @23056e5000 (       0)            4096
+             **zero ELF**                  @23056eb000 (       0)            4096
+             **zero ELF**                  @2305794000 (       0)             16K
+             **zero ELF**                  @230579a000 (       0)             24K
+             **zero ELF**                  @23057bc000 (       0)            4096
+             **heap**                      @5743e61000 (       0)            340K
+  155659   1 system/bin/devc-pty           10r RECEIVE                   1092K  172K    512K/512K
+             devc-pty                      @28e873a000                  68K  8192
+             ldqnx-64.so.2                 @4132742000                 224K   12K
+             libsecpol.so.1                @413277e000                  20K  4096
+             libc.so.6                     @4132785000                 668K  8192
+             libgcc_s.so.1                 @4132838000                 112K  4096
+             **heap**                      @349bf6a000 (       0)             84K
+             **zero ELF**                  @413277d000 (       0)            4096
+             **zero ELF**                  @4132783000 (       0)            4096
+             **zero ELF**                  @413282c000 (       0)             16K
+             **zero ELF**                  @4132832000 (       0)             24K
+             **zero ELF**                  @4132854000 (       0)            4096
+  159756   1 system/bin/dumper             10r RECEIVE                   1196K  260K     96K/192K
+  159756   2 system/bin/dumper             10r RECEIVE                   1196K  260K     96K/192K
+             dumper                        @5f469f9000                  48K  8192
+             ldqnx-64.so.2                 @29231b3000                 224K   12K
+             libsecpol.so.1                @29231ef000                  20K  4096
+             libslog2.so.1                 @29231f6000                  20K  4096
+             libz.so.2                     @29231fd000                 104K  4096
+             libc.so.6                     @2923219000                 668K  8192
+             libgcc_s.so.1                 @29232cc000                 112K  4096
+             **heap**                      @12f4037000 (       0)             84K
+             **zero ELF**                  @29231ee000 (       0)            4096
+             **zero ELF**                  @29231f4000 (       0)            4096
+             **zero ELF**                  @29231fb000 (       0)            4096
+             **zero ELF**                  @2923217000 (       0)            4096
+             **zero ELF**                  @29232c0000 (       0)             16K
+             **zero ELF**                  @29232c6000 (       0)             24K
+             **zero ELF**                  @29232e8000 (       0)            4096
+             /shmem/slogger2/dumper.159756 @3487178000 (       0)            8192
+             **zero ELF**                  @5f46a07000 (       0)             64K
+  163853   1 system/bin/io-sock            21r SIGWAITINFO               6708K   36M   512K/1792K
+  163853   2 system/bin/io-sock            21r SIGWAITINFO               6708K   36M    32K/1792K
+  163853   3 system/bin/io-sock            21r SEM                       6708K   36M    32K/1792K
+  163853   4 system/bin/io-sock            21r SEM                       6708K   36M    32K/1792K
+  163853   5 system/bin/io-sock            21r SEM                       6708K   36M    32K/1792K
+  163853   6 system/bin/io-sock            21r SEM                       6708K   36M    32K/1792K
+  163853   7 system/bin/io-sock            21r SEM                       6708K   36M    32K/1792K
+  163853   8 system/bin/io-sock            21r SEM                       6708K   36M    32K/1792K
+  163853   9 system/bin/io-sock            21r SEM                       6708K   36M    32K/1792K
+  163853  10 system/bin/io-sock            21r SEM                       6708K   36M    32K/1792K
+  163853  11 system/bin/io-sock            21r SEM                       6708K   36M    32K/1792K
+  163853  12 system/bin/io-sock            21r RECEIVE                   6708K   36M    32K/1792K
+  163853  13 system/bin/io-sock            21r RECEIVE                   6708K   36M    32K/1792K
+  163853  14 system/bin/io-sock            21r RECEIVE                   6708K   36M    32K/1792K
+  163853  15 system/bin/io-sock            21r RECEIVE                   6708K   36M    32K/1792K
+  163853  16 system/bin/io-sock            21r RECEIVE                   6708K   36M    32K/1792K
+  163853  17 system/bin/io-sock            21r SEM                       6708K   36M    32K/1792K
+  163853  18 system/bin/io-sock            21r SEM                       6708K   36M    32K/1792K
+  163853  19 system/bin/io-sock            21r CONDVAR                   6708K   36M    32K/1792K
+  163853  20 system/bin/io-sock            21r CONDVAR                   6708K   36M    32K/1792K
+  163853  21 system/bin/io-sock            21r RECEIVE                   6708K   36M    32K/1792K
+  163853  22 system/bin/io-sock            21r RECEIVE                   6708K   36M    32K/1792K
+  163853  23 system/bin/io-sock            21r CONDVAR                   6708K   36M    32K/1792K
+  163853  24 system/bin/io-sock            21r RECEIVE                   6708K   36M    32K/1792K
+  163853  25 system/bin/io-sock            21r RECEIVE                   6708K   36M    32K/1792K
+  163853  26 system/bin/io-sock            21r RECEIVE                   6708K   36M    32K/1792K
+  163853  27 system/bin/io-sock            21r RECEIVE                   6708K   36M    32K/1792K
+  163853  28 system/bin/io-sock            21r RECEIVE                   6708K   36M    32K/1792K
+  163853  29 system/bin/io-sock            21r RECEIVE                   6708K   36M    32K/1792K
+  163853  30 system/bin/io-sock            21r SEM                       6708K   36M    32K/1792K
+  163853  31 system/bin/io-sock            21r SEM                       6708K   36M    32K/1792K
+  163853  32 system/bin/io-sock            21r SEM                       6708K   36M    32K/1792K
+  163853  33 system/bin/io-sock            21r SEM                       6708K   36M    32K/1792K
+  163853  34 system/bin/io-sock            21r RECEIVE                   6708K   36M    32K/1792K
+  163853  35 system/bin/io-sock            21r INTR                      6708K   36M    32K/1792K
+  163853  36 system/bin/io-sock            21r INTR                      6708K   36M    32K/1792K
+  163853  37 system/bin/io-sock            21r INTR                      6708K   36M    32K/1792K
+  163853  38 system/bin/io-sock            21r SEM                       6708K   36M    32K/1792K
+  163853  39 system/bin/io-sock            21r SEM                       6708K   36M    32K/1792K
+  163853  40 system/bin/io-sock            21r RECEIVE                   6708K   36M    32K/1792K
+  163853  41 system/bin/io-sock            21r RECEIVE                   6708K   36M    32K/1792K
+             io-sock                       @54c6f45000                4760K  444K
+             ldqnx-64.so.2                 @46d71c8000                 224K   12K
+             libslog2.so.1                 @46d7204000                  20K  4096
+             libsecpol.so.1                @46d720b000                  20K  4096
+             libz.so.2                     @46d7212000                 104K  4096
+             libc.so.6                     @46d722e000                 668K  8192
+             libgcc_s.so.1                 @46d72e1000                 112K  4096
+             mods-phy.so                   @46d72ff000                 116K   12K
+             mods-pci.so                   @46d7321000                 140K  4096
+             libpci.so.3.0                 @46d7346000                 136K   16K
+             pci_slog2.so.3.0              @46d736e000                 8192  4096
+             pci_hw-Intel_x86.so.3.1       @46d7372000                 104K  4096
+             pci_cap-0x11.so.3.0           @46d739e000                  24K  4096
+             mods-usb.so                   @46d73a6000                 116K  4096
+             libusbdci.so.2                @46d73c6000                  52K  4096
+             devs-vtnet_pci.so             @46d73d5000                 104K  8192
+             shmem/slogger2/io_sock.163853 @2ca49a5000 (       0)             36K
+             **anonymous**                 @2ca49ae000 (       0)            4096
+             **anonymous**                 @2ca49af000 (       0)            4096
+             **anonymous**                 @2ca49b0000 (       0)            4096
+             **anonymous**                 @2ca49b1000 (       0)            4096
+             **anonymous**                 @2ca49b2000 (       0)            4096
+             **anonymous**                 @2ca49b3000 (       0)            4096
+             **anonymous**                 @2ca49b4000 (       0)             16K
+             **anonymous**                 @2ca49b8000 (       0)             16K
+             **anonymous**                 @2ca49bc000 (       0)             16K
+             **anonymous**                 @2ca49c0000 (       0)             16K
+             **anonymous**                 @2ca49c4000 (       0)             16K
+             **anonymous**                 @2ca49c8000 (       0)           1024K
+             **anonymous**                 @2ca4ac8000 (       0)           1024K
+             **anonymous**                 @2ca4bc8000 (       0)           1024K
+             **anonymous**                 @2ca4cc8000 (       0)           1024K
+             **anonymous**                 @2ca4dc8000 (       0)           1024K
+             em/slogger2/io_sock.163853..0 @2ca4ec8000 (       0)             68K
+             /dev/shmem/pci/pci_db         @2ca4ed9000 (       0)             36K
+             /dev/shmem/pci/pci_sync       @2ca4ee2000 (       0)            4096
+             /dev/shmem/pci/pci_hw         @2ca4ee3000 (       0)            4096
+             memory                        @2ca4ee4000 (feb91000)            4096
+             **anonymous**                 @2ca4ee5000 (       0)             16K
+             **anonymous**                 @2ca4ee9000 (       0)             16K
+             **anonymous**                 @2ca4eed000 (       0)             16K
+             **anonymous**                 @2ca4ef1000 (       0)             16K
+             **anonymous**                 @2ca4ef5000 (       0)           1024K
+             **anonymous**                 @2ca4ff5000 (       0)           1024K
+             **anonymous**                 @2ca50f5000 (       0)           1024K
+             **anonymous**                 @2ca51f5000 (       0)           1024K
+             **anonymous**                 @2ca52f5000 (       0)             12K
+             **anonymous**                 @2ca52f8000 (       0)             12K
+             **anonymous**                 @2ca52fb000 (       0)            8192
+             **anonymous**                 @2ca52fd000 (       0)            256K
+             **anonymous**                 @2ca533d000 (       0)            256K
+             **anonymous**                 @2ca537d000 (       0)            256K
+             **anonymous**                 @2ca53bd000 (       0)            256K
+             **anonymous**                 @2ca53fd000 (       0)            256K
+             **anonymous**                 @2ca543d000 (       0)             16K
+             **anonymous**                 @2ca5441000 (       0)             16K
+             **anonymous**                 @2ca5445000 (       0)             16K
+             **anonymous**                 @2ca5449000 (       0)             16K
+             **anonymous**                 @2ca544d000 (       0)            256K
+             **anonymous**                 @2ca548d000 (       0)            256K
+             **anonymous**                 @2ca54cd000 (       0)            256K
+             **anonymous**                 @2ca550d000 (       0)            256K
+             **anonymous**                 @2ca554d000 (       0)             16K
+             **anonymous**                 @2ca5551000 (       0)             16K
+             **anonymous**                 @2ca5555000 (       0)             16K
+             **anonymous**                 @2ca5559000 (       0)             16K
+             **anonymous**                 @2ca555d000 (       0)            128K
+             **anonymous**                 @2ca557d000 (       0)            128K
+             **anonymous**                 @2ca559d000 (       0)            128K
+             **anonymous**                 @2ca55bd000 (       0)            128K
+             **anonymous**                 @2ca55dd000 (       0)            128K
+             **anonymous**                 @2ca55fd000 (       0)            256K
+             **anonymous**                 @2ca563d000 (       0)            256K
+             **anonymous**                 @2ca567d000 (       0)            256K
+             **anonymous**                 @2ca56bd000 (       0)            256K
+             **heap**                      @338db3a000 (       0)             14M
+             **heap**                      @338e9ec000 (       0)            4096
+             **heap**                      @338e9ed000 (       0)           1440K
+             memory                        @3bfa86f000 (feb91000)            4096
+             memory                        @3bfa870000 (feb91000)            4096
+             **heap**                      @3bfa871000 (       0)            420K
+             **zero ELF**                  @46d7203000 (       0)            4096
+             **zero ELF**                  @46d7209000 (       0)            4096
+             **zero ELF**                  @46d7210000 (       0)            4096
+             **zero ELF**                  @46d722c000 (       0)            4096
+             **zero ELF**                  @46d72d5000 (       0)             16K
+             **zero ELF**                  @46d72db000 (       0)             24K
+             **zero ELF**                  @46d72fd000 (       0)            4096
+             **zero ELF**                  @46d731c000 (       0)            8192
+             **zero ELF**                  @46d7344000 (       0)            4096
+             **zero ELF**                  @46d7368000 (       0)            8192
+             **zero ELF**                  @46d7370000 (       0)            4096
+             **zero ELF**                  @46d738c000 (       0)            4096
+             **zero ELF**                  @46d738e000 (       0)             64K
+             **zero ELF**                  @46d73a4000 (       0)            4096
+             **zero ELF**                  @46d73c3000 (       0)            4096
+             **zero ELF**                  @46d73c5000 (       0)            4096
+             **zero ELF**                  @46d73d3000 (       0)            4096
+             **zero ELF**                  @46d73ef000 (       0)            4096
+             **zero ELF**                  @54c745a000 (       0)           6312K
+  225297   1 system/bin/dhcpcd             10r SIGWAITINFO               1568K  396K    512K/512K
+             dhcpcd                        @5f203a2000                 284K   12K
+             ldqnx-64.so.2                 @4f2ad1e000                 224K   12K
+             libsocket.so.4                @4f2ad5a000                 280K  4096
+             libc.so.6                     @4f2ada9000                 668K  8192
+             libgcc_s.so.1                 @4f2ae5c000                 112K  4096
+             **heap**                      @2b5aa5a000 (       0)            148K
+             **zero ELF**                  @4f2ad59000 (       0)            4096
+             **zero ELF**                  @4f2ada0000 (       0)            8192
+             **zero ELF**                  @4f2ada3000 (       0)             24K
+             **zero ELF**                  @4f2ae50000 (       0)             16K
+             **zero ELF**                  @4f2ae56000 (       0)             24K
+             **zero ELF**                  @4f2ae78000 (       0)            4096
+             **heap**                      @5f203ec000 (       0)            128K
+  249870   1 system/bin/sshd               10r SIGWAITINFO               6248K 1008K    512K/512K
+             sshd                          @24be436000                 572K   16K
+             ldqnx-64.so.2                 @1f20c1a000                 224K   12K
+             libsecpol.so.1                @1f20c56000                  20K  4096
+             libpam.so.2                   @1f20c5d000                  48K  4096
+             libsocket.so.4                @1f20c6b000                 280K  4096
+             libregex.so.1                 @1f20cba000                  68K  4096
+             libcrypto.so.3                @1f20ccd000                4152K   12K
+             libz.so.2                     @1f2113c000                 104K  4096
+             libc.so.6                     @1f21158000                 668K  8192
+             libgcc_s.so.1                 @1f2120b000                 112K  4096
+             **zero ELF**                  @1f20c55000 (       0)            4096
+             **zero ELF**                  @1f20c5b000 (       0)            4096
+             **zero ELF**                  @1f20c69000 (       0)            4096
+             **zero ELF**                  @1f20cb1000 (       0)            8192
+             **zero ELF**                  @1f20cb4000 (       0)             24K
+             **zero ELF**                  @1f20ccb000 (       0)            4096
+             **zero ELF**                  @1f210db000 (       0)            368K
+             **zero ELF**                  @1f2113a000 (       0)            8192
+             **zero ELF**                  @1f21156000 (       0)            4096
+             **zero ELF**                  @1f211ff000 (       0)             16K
+             **zero ELF**                  @1f21205000 (       0)             24K
+             **zero ELF**                  @1f21227000 (       0)            4096
+             **heap**                      @1f21229000 (       0)             96K
+             **zero ELF**                  @24be4c9000 (       0)            4096
+             **heap**                      @344a493000 (       0)            364K
+  253967   1 system/bin/qconn              10r SIGWAITINFO               1452K  240K    512K/768K
+  253967   2 system/bin/qconn              10r RECEIVE                   1452K  240K    256K/768K
+             qconn                         @1402188000                 140K  8192
+             ldqnx-64.so.2                 @27e2984000                 224K   12K
+             libsocket.so.4                @27e29c0000                 280K  4096
+             libtracelog.so.1              @27e2a0f000                  28K  4096
+             libc.so.6                     @27e2a18000                 668K  8192
+             libgcc_s.so.1                 @27e2acb000                 112K  4096
+             **zero ELF**                  @14021ad000 (       0)             32K
+             **zero ELF**                  @27e29bf000 (       0)            4096
+             **zero ELF**                  @27e2a06000 (       0)            8192
+             **zero ELF**                  @27e2a09000 (       0)             24K
+             **zero ELF**                  @27e2a16000 (       0)            4096
+             **zero ELF**                  @27e2abf000 (       0)             16K
+             **zero ELF**                  @27e2ac5000 (       0)             24K
+             **zero ELF**                  @27e2ae7000 (       0)            4096
+             **heap**                      @3b8a1f0000 (       0)             84K
+  258064   1 system/bin/mqueue             10r RECEIVE                   1036K  172K      32K/32K
+             mqueue                        @570687a000                  12K  8192
+             ldqnx-64.so.2                 @47f50f2000                 224K   12K
+             libsecpol.so.1                @47f512e000                  20K  4096
+             libc.so.6                     @47f5135000                 668K  8192
+             libgcc_s.so.1                 @47f51e8000                 112K  4096
+             **heap**                      @2e0d656000 (       0)             84K
+             **zero ELF**                  @47f512d000 (       0)            4096
+             **zero ELF**                  @47f5133000 (       0)            4096
+             **zero ELF**                  @47f51dc000 (       0)             16K
+             **zero ELF**                  @47f51e2000 (       0)             24K
+             **zero ELF**                  @47f5204000 (       0)            4096
+  282643   1 system/bin/io-usb-otg         10r SIGWAITINFO               1964K 1224K    512K/608K
+  282643   2 system/bin/io-usb-otg         10r CONDVAR                   1964K 1224K     16K/608K
+  282643   3 system/bin/io-usb-otg         10r CONDVAR                   1964K 1224K     16K/608K
+  282643   4 system/bin/io-usb-otg         10r CONDVAR                   1964K 1224K     16K/608K
+  282643   5 system/bin/io-usb-otg         21r RECEIVE                   1964K 1224K     16K/608K
+  282643   6 system/bin/io-usb-otg         10r RECEIVE                   1964K 1224K     16K/608K
+  282643   7 system/bin/io-usb-otg         21r RECEIVE                   1964K 1224K     16K/608K
+             io-usb-otg                    @1453c6b000                 364K   12K
+             ldqnx-64.so.2                 @260c83f000                 224K   12K
+             libsecpol.so.1                @260c87b000                  20K  4096
+             libpci.so.3.0                 @260c882000                 136K   16K
+             libslog2.so.1                 @260c8aa000                  20K  4096
+             libc.so.6                     @260c8b1000                 668K  8192
+             libgcc_s.so.1                 @260c964000                 112K  4096
+             devu-hcd-uhci.so              @260c982000                  32K  4096
+             libm.so.3                     @260c98c000                 220K  4096
+             pci_slog2.so.3.0              @260c9c5000                 8192  4096
+             devu-hcd-ehci.so              @260c9c9000                  52K  4096
+             devu-hcd-xhci.so              @260c9d8000                 108K  4096
+             **zero ELF**                  @1453cc9000 (       0)            4096
+             **zero ELF**                  @260c87a000 (       0)            4096
+             **zero ELF**                  @260c880000 (       0)            4096
+             **zero ELF**                  @260c8a4000 (       0)            8192
+             **zero ELF**                  @260c8af000 (       0)            4096
+             **zero ELF**                  @260c958000 (       0)             16K
+             **zero ELF**                  @260c95e000 (       0)             24K
+             **zero ELF**                  @260c980000 (       0)            4096
+             **zero ELF**                  @260c98a000 (       0)            4096
+             **zero ELF**                  @260c9c3000 (       0)            4096
+             **zero ELF**                  @260c9c7000 (       0)            4096
+             **zero ELF**                  @260c9d6000 (       0)            4096
+             **zero ELF**                  @260c9f3000 (       0)            4096
+             **heap**                      @38acd38000 (       0)            548K
+             **heap**                      @38acdc1000 (       0)            4096
+             **heap**                      @38acdc2000 (       0)            328K
+             em/slogger2/io_usb_otg.282643 @5377cec000 (       0)             68K
+             slogger2/io_usb_otg.282643..0 @5377cfd000 (       0)             68K
+             /dev/shmem/pci/pci_db         @5377d0e000 (       0)             36K
+             /dev/shmem/pci/pci_sync       @5377d17000 (       0)            4096
+ 1740802   1 system/bin/sshd-session       10r SIGWAITINFO               6720K 1076K    512K/512K
+             sshd-session                  @13ce0f1000                1008K   20K
+             ldqnx-64.so.2                 @21765c0000                 224K   12K
+             libsecpol.so.1                @21765fc000                  20K  4096
+             libpam.so.2                   @2176603000                  48K  4096
+             libsocket.so.4                @2176611000                 280K  4096
+             libregex.so.1                 @2176660000                  68K  4096
+             libcrypto.so.3                @2176673000                4152K   12K
+             libz.so.2                     @2176ae2000                 104K  4096
+             libc.so.6                     @2176afe000                 668K  8192
+             libgcc_s.so.1                 @2176bb1000                 112K  4096
+             pam_qnx.so                    @2176bcf000                  36K  4096
+             **zero ELF**                  @13ce1f2000 (       0)             16K
+             **zero ELF**                  @21765fb000 (       0)            4096
+             **zero ELF**                  @2176601000 (       0)            4096
+             **zero ELF**                  @217660f000 (       0)            4096
+             **zero ELF**                  @2176657000 (       0)            8192
+             **zero ELF**                  @217665a000 (       0)             24K
+             **zero ELF**                  @2176671000 (       0)            4096
+             **zero ELF**                  @2176a81000 (       0)            368K
+             **zero ELF**                  @2176ae0000 (       0)            8192
+             **zero ELF**                  @2176afc000 (       0)            4096
+             **zero ELF**                  @2176ba5000 (       0)             16K
+             **zero ELF**                  @2176bab000 (       0)             24K
+             **zero ELF**                  @2176bcd000 (       0)            4096
+             **zero ELF**                  @2176bd8000 (       0)            4096
+             **zero ELF**                  @2176bda000 (       0)            4096
+             **heap**                      @48a86ac000 (       0)            500K
+ 1757202   1 system/bin/sshd-session       10r RUNNING                   6720K 1336K    512K/512K
+             sshd-session                  @13ce0f1000                1008K   20K
+             ldqnx-64.so.2                 @21765c0000                 224K   12K
+             libsecpol.so.1                @21765fc000                  20K  4096
+             libpam.so.2                   @2176603000                  48K  4096
+             libsocket.so.4                @2176611000                 280K  4096
+             libregex.so.1                 @2176660000                  68K  4096
+             libcrypto.so.3                @2176673000                4152K   12K
+             libz.so.2                     @2176ae2000                 104K  4096
+             libc.so.6                     @2176afe000                 668K  8192
+             libgcc_s.so.1                 @2176bb1000                 112K  4096
+             pam_qnx.so                    @2176bcf000                  36K  4096
+             **zero ELF**                  @13ce1f2000 (       0)             16K
+             **zero ELF**                  @21765fb000 (       0)            4096
+             **zero ELF**                  @2176601000 (       0)            4096
+             **zero ELF**                  @217660f000 (       0)            4096
+             **zero ELF**                  @2176657000 (       0)            8192
+             **zero ELF**                  @217665a000 (       0)             24K
+             **zero ELF**                  @2176671000 (       0)            4096
+             **zero ELF**                  @2176a81000 (       0)            368K
+             **zero ELF**                  @2176ae0000 (       0)            8192
+             **zero ELF**                  @2176afc000 (       0)            4096
+             **zero ELF**                  @2176ba5000 (       0)             16K
+             **zero ELF**                  @2176bab000 (       0)             24K
+             **zero ELF**                  @2176bcd000 (       0)            4096
+             **zero ELF**                  @2176bd8000 (       0)            4096
+             **zero ELF**                  @2176bda000 (       0)            4096
+             **heap**                      @48a86ac000 (       0)            760K
+ 1757204   1 bin/sh                        10r SIGSUSPEND                1256K  168K    512K/512K
+             ksh                           @153b08b000                 252K   12K
+             ldqnx-64.so.2                 @4885935000                 224K   12K
+             libc.so.6                     @4885971000                 668K  8192
+             libgcc_s.so.1                 @4885a24000                 112K  4096
+             **zero ELF**                  @153b0cd000 (       0)            8192
+             **zero ELF**                  @4885970000 (       0)            4096
+             **zero ELF**                  @4885a18000 (       0)             16K
+             **zero ELF**                  @4885a1e000 (       0)             24K
+             **zero ELF**                  @4885a40000 (       0)            4096
+             **heap**                      @57faa45000 (       0)             76K
+ 1761301   1 proc/boot/pidin               10r REPLY                     1084K  236K    512K/512K
+             pidin                         @1f713e6000                  80K   20K
+             ldqnx-64.so.2                 @20525e7000                 224K   12K
+             libc.so.6                     @2052623000                 668K  8192
+             libgcc_s.so.1                 @20526d6000                 112K  4096
+             **zero ELF**                  @1f713ff000 (       0)            4096
+             **zero ELF**                  @2052622000 (       0)            4096
+             **zero ELF**                  @20526ca000 (       0)             16K
+             **zero ELF**                  @20526d0000 (       0)             24K
+             **zero ELF**                  @20526f2000 (       0)            4096
+             **heap**                      @54b8044000 (       0)            140K

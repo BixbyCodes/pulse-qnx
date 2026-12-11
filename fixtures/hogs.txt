@@ -1,0 +1,40 @@
+      PID           NAME  MSEC PIDS  SYS       MEMORY
+  1990658  /system/bin/s     1   0%   0%   1588k   0%
+    16387       slogger2     1   0%   0%    696k   0%
+    28676     pci-server     1   0%   0%   1600k   0%
+    49157   devc-ser8250     1   0%   0%    684k   0%
+    61446        fsevmgr     1   0%   0%    800k   0%
+    57351            ksh     1   0%   0%    680k   0%
+    65544      devb-eide     1   0%   0%   3956k   0%
+   131081         random     1   0%   0%   2212k   0%
+   143370           pipe     1   0%   0%    988k   0%
+   155659       devc-pty     1   0%   0%    684k   0%
+   159756         dumper     1   0%   0%    444k   0%
+   249870  /system/bin/s     1   0%   0%   1520k   0%
+   253967          qconn     1   0%   0%   1008k   0%
+   258064         mqueue     1   0%   0%    204k   0%
+   225297  dhcpcd: [mana     1   0%   0%    908k   0%
+  2007058  /system/bin/s     1   0%   0%   1848k   0%
+  2007060             sh     1   0%   0%    680k   0%
+  2011158           head     1   0%   0%    684k   0%
+  2011157           hogs     6   0%   0%    668k   0%
+   282643     io-usb-otg    16   0%   0%   1656k   0%
+        1  procnto-smp-i    29   0%   0%     N/A  N/A
+   163853        io-sock    30   0%   1%  25728k   2%
+        0         [idle]  2968  49%  98%      0k   0%
+        1         [idle]  2986  49%  99%      0k   0%
+
+  1990658  /system/bin/s     1   0%   0%   1588k   0%
+    16387       slogger2     1   0%   0%    696k   0%
+    28676     pci-server     1   0%   0%   1600k   0%
+    49157   devc-ser8250     1   0%   0%    684k   0%
+    61446        fsevmgr     1   0%   0%    800k   0%
+    57351            ksh     1   0%   0%    680k   0%
+    65544      devb-eide     1   0%   0%   3956k   0%
+   131081         random     1   0%   0%   2212k   0%
+   143370           pipe     1   0%   0%    988k   0%
+   155659       devc-pty     1   0%   0%    684k   0%
+   159756         dumper     1   0%   0%    444k   0%
+   249870  /system/bin/s     1   0%   0%   1520k   0%
+   253967          qconn     1   0%   0%   1008k   0%
+   258064         mqueue     1   0%   0%    204k   0%

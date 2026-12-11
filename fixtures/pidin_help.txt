@@ -1,0 +1,119 @@
+pidin [options] argument - display system stats
+-d delay   delay period in tenths of a second
+-F format  a string consisting of format identifiers
+-f formats contiguous string of format codes (-f mbe = -F %m %b %e)
+-h         this message
+-k         print PID & NID data until an error occurs
+-l         display statistics at intervals decided by -d option
+-M formats format string (as in printf())
+-o prio    run at prio priority
+-P pid     process family (pid or name) you are interested in
+-p pid     process (pid or name) you are interested in
+-v         verbose output
+
+If no format is given, then "%a %b %28n %p %J %B" is used
+If no memory format is given, then "%M @%> %? %< %=" is used
+
+Formats
+A - arguments
+B - what you are blocked on
+C - children of the process (may not work for all processes)
+D - debug flags (may not work for all processes)
+E - environment
+F - thread flags
+G - siblings of the process (may not work for all processes)
+H - extended scheduling
+I - pid and tid
+J - state of the threads (sorted by tid) of the processes
+K - what kernel call was executed last
+L - session id of the process
+M - memory owned by the pid
+N - process name
+O - shared libraries
+P - process group
+Q - interrupts
+R - timers
+S - signal ignore mask
+T - number of threads
+U - uid
+V - gid
+W - euid
+X - egid
+Y - suid
+Z - sgid
+a - pid
+b - tid
+c - code size (process)
+d - data size (process)
+e - parent pid
+f - process flags
+h - thread name
+i - runmask and inherit mask
+j - signals blocked
+k - process abilities
+l - last CPU the thread ran on
+m - stack size (process)
+n - process path
+o - coids/fds of the process
+p - prio of thread
+q - backtrace
+r - register values
+s - signal queued mask
+t - start time
+u - amount of cpu seconds the process has consumed
+v - amount of cpu seconds system has consumed on behalf of the process
+w - the number of CPU seconds consumed by the children of the process
+x - the number of CPU seconds consumed by the kernel on behalf of the children of the process
+y - thread start time
+z - thread's sutime
+[ - channels
+\ - supplemental groups
+] - appid
+_ - security type
+# - rlimits
+
+Memory Formats
+: - mapped physical memory
+; - physical memory mapping offset
+< - code size
+= - data size
+> - mapped address
+? - mapped offset
+@ - memory flags
+
+Where argument is one of:
+  abilities   shorthand for -F "%a %28n %k"
+  arguments   shorthand for -F "%a %A"
+  backtrace   shorthand for -F "%I %q"
+  channels    shorthand for -F "%a %b %28n %["
+  environment shorthand for -F "%a %28n %E"
+  extsched    displays extended scheduler information
+  family      shorthand for -F "%a %28n %L %P %e %G %C"
+  fds         shorthand for -F "%a %28n %o"
+  flags       shorthand for -F "%a %28n %f"
+  info        displays system information
+  irqs        shorthand for -F "%a %b %28n %Q"
+  libs        shorthand for -F "%a %28n %O"
+  mapinfo     shorthand for -F "%a %b %28n %p %J %c %d %m"
+              with a memory format of -M "%: @ %> %; %< %= %@"
+  memory      shorthand for -F "%a %b %28n %p %J %c %d %m"
+              with a memory format of -M "%M @ %> %? %< %="
+  pmem        shorthand for -F "%a %b %28n %p %J %c %d %m"
+  regs        shorthand for -F "%a %b %28n %r"
+  rlimits     shorthand for -F "%#"
+  rmasks      shorthand for -F "%a %b %28n %i"
+  sched       shorthand for -F "%a %b %28n %p %J %l %H"
+  session     shorthand for -F "%L %a %P %e %28n"
+  signals     shorthand for -F "%a %b %28n %S %s %j"
+  threads     shorthand for -F "%a %b %28n %h %J %B"
+  timers      shorthand for -F "%a %b %28n %R"
+  times       shorthand for -F "%a %28n %L %t %u %v %w %x"
+  tolerance   shorthand for -F "%a %28n %^"
+  ttimes      shorthand for -F "%a %b %28n %J %t %y %z"
+  users       shorthand for -F "%a %28n %U %V %W %X %Y %Z %\\"
+  or
+  syspage{=section}
+  where section is one of:
+    system_private, qtime, callout, cpuinfo, cacheattr, asinfo,
+    hwinfo, typed_strings, strings, intrinfo, smp
+
