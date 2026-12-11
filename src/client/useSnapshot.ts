@@ -10,8 +10,32 @@ export interface Feed {
   cadenceMs: number;
 }
 
+/**
+ * Where to reach the collector.
+ *
+ * Same origin, through Vite's /ws proxy - not ws://host:7070. Three reasons,
+ * and the middle one is fatal rather than inconvenient:
+ *
+ *  - A codespace or any hosted dev environment gives each forwarded port its
+ *    OWN hostname (name-5173.app.github.dev, name-7070.app.github.dev). Taking
+ *    the page's hostname and appending :7070 addresses a port that is not open
+ *    on that host.
+ *  - Such a page is served over HTTPS, and a browser refuses a plaintext ws://
+ *    connection from an https:// page as mixed content. No retry helps.
+ *  - The forwarded port is authenticated by cookie. A same-origin request sends
+ *    it; a cross-origin one to another subdomain does not.
+ *
+ * Override with VITE_PULSE_WS when the collector is somewhere else entirely.
+ */
+function defaultWsUrl(): string {
+  const configured = import.meta.env?.VITE_PULSE_WS;
+  if (typeof configured === "string" && configured) return configured;
+  const proto = location.protocol === "https:" ? "wss:" : "ws:";
+  return `${proto}//${location.host}/ws`;
+}
+
 /** Subscribes to the collector, reconnecting on its own if the server restarts. */
-export function useSnapshotFeed(url = `ws://${location.hostname}:7070`): Feed {
+export function useSnapshotFeed(url = defaultWsUrl()): Feed {
   const [feed, setFeed] = useState<Feed>({
     snapshot: null, connected: false, target: "connecting…", cadenceMs: 0,
   });
