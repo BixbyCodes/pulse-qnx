@@ -104,6 +104,40 @@ export function detectPriorityInversions(
  */
 const INPUT_WAIT_SERVER = /^devc-/;
 
+/**
+ * True when this thread's wait is a character device waiting for input: a shell
+ * sitting in REPLY on devc-ser8250 because nobody has typed anything. Healthy,
+ * however long it lasts - and therefore not something to alert on, and not
+ * something to paint with a growing amber timer either.
+ */
+export function isInputWait(
+  thread: { state: string; blockedOnPid?: number },
+  nameOfPid: (pid: number) => string,
+): boolean {
+  if (thread.blockedOnPid === undefined) return false;
+  if (thread.state !== "REPLY" && thread.state !== "SEND") return false;
+  return INPUT_WAIT_SERVER.test(nameOfPid(thread.blockedOnPid));
+}
+
+/**
+ * Commands Pulse itself runs on the target.
+ *
+ * Pulse shells in and runs `pidin` - so `pidin` appears in its own output, as a
+ * different short-lived process every single poll. Left in, the graph grows a
+ * node that flickers a new pid twice a second: not a finding about the system,
+ * just the tool watching itself. Dropping it is the observer effect handled
+ * explicitly rather than displayed as a result.
+ *
+ * The cost is honest and small: a developer running `pidin` by hand on the
+ * target will not see it in the map. That is documented in the README.
+ */
+const OBSERVER_COMMANDS = new Set(["pidin", "hogs", "slog2info"]);
+
+/** Removes the threads belonging to Pulse's own measurement commands. */
+export function dropObserverProcesses(threads: Thread[]): Thread[] {
+  return threads.filter((t) => !OBSERVER_COMMANDS.has(shortenName(t.name)));
+}
+
 export function buildAlerts(
   threads: Thread[],
   processes: Process[],
@@ -160,8 +194,7 @@ export function buildAlerts(
     // mutex for seconds is a genuine smell. REPLY and SEND stay, minus input
     // waits on character devices.
     const impatient = MESSAGING_BLOCKED.has(t.state) || t.state === "MUTEX";
-    const inputWait = t.blockedOnPid !== undefined
-      && INPUT_WAIT_SERVER.test(nameOf(t.blockedOnPid));
+    const inputWait = isInputWait(t, nameOf);
 
     // Only alert on a block we watched begin. If the thread was already in this
     // state when Pulse attached, `age` is time-since-we-connected, which says

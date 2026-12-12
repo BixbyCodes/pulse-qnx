@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildAlerts, deriveEdgesFromBlocking, detectPriorityInversions,
-  groupIntoProcesses, shortenName, StateAgeTracker,
+  dropObserverProcesses, groupIntoProcesses, isInputWait, shortenName, StateAgeTracker,
 } from "../src/parsers/analyse.js";
 import type { Thread } from "../src/shared/types.js";
 
@@ -266,5 +266,63 @@ describe("buildAlerts does not report the same wait twice", () => {
       orphan, groupIntoProcesses(orphan), [], new Map([["24583:1", age(9_000)]]),
     );
     expect(alerts.map((a) => a.kind)).toContain("dead-server");
+  });
+});
+
+/**
+ * Pulse shells in and runs `pidin`, so `pidin` is in its own output - as a
+ * different short-lived process every poll. The live target made this obvious:
+ * the map grew a node that changed pid twice a second, which is the tool
+ * watching itself, not a finding about the system.
+ */
+describe("dropObserverProcesses", () => {
+  it("removes Pulse's own measurement commands", () => {
+    const threads = [
+      t(1, 1, "proc/boot/procnto-smp", 10, "RUNNING"),
+      t(130255, 1, "proc/boot/pidin", 10, "RUNNING"),
+      t(130256, 1, "usr/bin/hogs", 10, "RUNNING"),
+      t(130257, 1, "usr/bin/slog2info", 10, "RUNNING"),
+    ];
+    expect(dropObserverProcesses(threads).map((x) => x.pid)).toEqual([1]);
+  });
+
+  it("matches on the basename, not the full path", () => {
+    expect(dropObserverProcesses([t(5, 1, "some/deep/path/pidin", 10, "RUNNING")]))
+      .toEqual([]);
+  });
+
+  it("does not remove a process that merely contains the name", () => {
+    // "pidin-helper" is somebody else's program and must survive.
+    const keep = [
+      t(5, 1, "bin/pidin-helper", 10, "RUNNING"),
+      t(6, 1, "bin/mypidin", 10, "RUNNING"),
+    ];
+    expect(dropObserverProcesses(keep)).toHaveLength(2);
+  });
+
+  it("leaves a system with no observer processes untouched", () => {
+    const threads = [t(1, 1, "procnto", 10, "RUNNING"), t(2, 1, "io-sock", 10, "RECEIVE")];
+    expect(dropObserverProcesses(threads)).toEqual(threads);
+  });
+});
+
+describe("isInputWait", () => {
+  const names: Record<number, string> = { 49157: "devc-ser8250", 741397: "pulse-server" };
+  const nameOf = (pid: number) => names[pid] ?? "";
+
+  it("is true for a shell REPLY-blocked on a character device", () => {
+    expect(isInputWait({ state: "REPLY", blockedOnPid: 49157 }, nameOf)).toBe(true);
+  });
+
+  it("is false when the server is not a character device", () => {
+    expect(isInputWait({ state: "REPLY", blockedOnPid: 741397 }, nameOf)).toBe(false);
+  });
+
+  it("is false for a thread that is not message-blocked", () => {
+    expect(isInputWait({ state: "RECEIVE", blockedOnPid: 49157 }, nameOf)).toBe(false);
+  });
+
+  it("is false when nothing is being waited on", () => {
+    expect(isInputWait({ state: "REPLY" }, nameOf)).toBe(false);
   });
 });

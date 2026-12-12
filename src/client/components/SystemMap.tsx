@@ -23,6 +23,7 @@ import {
   type Simulation, type SimulationLinkDatum, type SimulationNodeDatum,
 } from "d3-force";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { isInputWait } from "../../parsers/analyse.js";
 import type { Process, Snapshot } from "../../shared/types.js";
 import { STATE_COLOUR, fmtDuration, worstThread } from "../palette.js";
 
@@ -38,6 +39,8 @@ interface Node extends SimulationNodeDatum {
   worstAgeMs: number;
   /** worstAgeMs is a lower bound: the thread was already in this state at the first poll. */
   worstAgeApprox: boolean;
+  /** The worst thread is waiting for input from a character device: not a fault. */
+  worstIsInputWait: boolean;
   /** No message-passing edge in this snapshot, so it belongs in the tray. */
   quiet: boolean;
   /** Quiet, and the tray had no room for it. Counted in the caption, not drawn. */
@@ -107,6 +110,9 @@ export function SystemMap({
       if (cur !== "critical") alertByPid.set(a.pid, a.severity);
     }
 
+    const nameOfPid = (pid: number) =>
+      snapshot.processes.find((q) => q.pid === pid)?.shortName ?? "";
+
     const live = new Set<number>();
     for (const p of snapshot.processes) {
       live.add(p.pid);
@@ -122,6 +128,10 @@ export function SystemMap({
         worstState: worst?.state ?? "UNKNOWN",
         worstAgeMs: worst?.stateAgeMs ?? 0,
         worstAgeApprox: worst?.stateAgeIsLowerBound === true,
+        // A shell REPLY-blocked on devc-ser8250 is waiting for a keystroke.
+        // Healthy however long it lasts, so no growing amber timer - the same
+        // rule the alerting logic applies, applied to the map as well.
+        worstIsInputWait: worst !== undefined && isInputWait(worst, nameOfPid),
         quiet: false,   // decided below, once the edges for this snapshot are known
         hidden: false,
       };
@@ -400,7 +410,8 @@ export function SystemMap({
                     means something. RECEIVE is a server idling: healthy however
                     long it lasts, so "RECEIVE >=4m48s" in amber flags as a fault
                     the one thing the analysis is careful never to call a fault. */}
-                {n.worstAgeMs > 1000 && AGE_WORTH_SHOWING.has(n.worstState) && (
+                {n.worstAgeMs > 1000 && AGE_WORTH_SHOWING.has(n.worstState)
+                  && !n.worstIsInputWait && (
                   <text textAnchor="middle" y={n.radius + 24}
                         className={`text-[9px] pointer-events-none select-none ${
                           n.alert === "critical" ? "fill-red-400" : "fill-amber-400"

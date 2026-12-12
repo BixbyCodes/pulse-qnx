@@ -220,6 +220,14 @@ on QNX 8 — it is `slog2info`.
 
 ## Known limits
 
+
+- **Pulse hides its own `pidin`.** It shells in and runs `pidin`, so `pidin`
+  appears in its own output — as a different short-lived process on every poll.
+  Left in, the map grows a node that changes pid twice a second: the tool
+  watching itself, not a finding about the system. The cost is that a developer
+  running `pidin` by hand on the target will not see it in the map. `hogs` and
+  `slog2info` are hidden for the same reason.
+
 - **Message rates are a sampled proxy**, derived from how often a client is
   observed blocked on a server. Not a counter. Labelled as such in the UI.
 - **QEMU TCG emulation is not real-time.** Without KVM the guest stalls for tens

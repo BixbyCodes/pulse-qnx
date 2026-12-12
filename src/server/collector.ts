@@ -2,7 +2,7 @@
 
 import {
   buildAlerts, deriveEdgesFromBlocking, detectPriorityInversions,
-  EdgeRateTracker, groupIntoProcesses, StateAgeTracker,
+  dropObserverProcesses, EdgeRateTracker, groupIntoProcesses, StateAgeTracker,
 } from "../parsers/analyse.js";
 import {
   parseChannels, parseConnections, parseHogs, parseSlog, parseSystemInfo, parseThreadTable,
@@ -101,7 +101,10 @@ export class Collector {
       this.cache.log = parseSlog(slogText);
     }
 
-    const threads = parseThreadTable(threadText);
+    // Drop Pulse's own `pidin` before anything else sees it: otherwise every
+    // snapshot contains a different short-lived pidin process and the map grows
+    // a node that changes pid twice a second.
+    const threads = dropObserverProcesses(parseThreadTable(threadText));
     const cpu = this.cache.cpu;
     const now = Date.now();
 
