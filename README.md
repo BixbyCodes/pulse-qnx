@@ -240,7 +240,7 @@ on QNX 8 — it is `slog2info`.
   (`make ARCH=aarch64le`) but has not been run on hardware.
 
 ```bash
-npm test          # 115 tests, 23 of them against real QNX output
+npm test          # 135 tests, 23 of them against real QNX output
 npm run build     # typecheck + production build
 ```
 
